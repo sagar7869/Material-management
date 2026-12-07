@@ -294,11 +294,114 @@
             margin-bottom: 20px;
         }
 
-        .display-card h3 {
-            text-align: left;
+        .display-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
             border-bottom: 2px solid var(--light);
             padding-bottom: 10px;
             margin-bottom: 18px;
+        }
+
+        .display-card-header h3 {
+            text-align: left;
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
+            flex: 1;
+        }
+
+        .btn-item-edit {
+            padding: 7px 14px;
+            border-radius: 7px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--primary);
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: all 0.16s ease;
+        }
+
+        .btn-item-edit:hover {
+            background: #eaf4fc;
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-item-edit.editing {
+            background: #eafaf1;
+            border-color: var(--success);
+            color: #1e8449;
+        }
+
+        .item-edit-box {
+            display: none;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+
+        .item-edit-box.active {
+            display: block;
+        }
+
+        .item-edit-rows {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .item-edit-row {
+            display: grid;
+            grid-template-columns: 1fr 1.35fr auto;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .item-edit-row input {
+            padding: 9px 11px;
+            font-size: 14px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+        }
+
+        .item-edit-section-label {
+            background: #e2e8f0;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 6px 10px;
+            border-radius: 5px;
+            margin-top: 4px;
+        }
+
+        .item-edit-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .item-edit-actions-right {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .info-grid {
@@ -393,8 +496,86 @@
 
         .spec-table th {
             background: #f1f4f7;
-            width: 44%;
+            width: 42%;
             color: var(--primary);
+        }
+
+        .spec-actions-cell {
+            display: none;
+        }
+
+        .spec-row-btns {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-edit-spec {
+            background: #eff6ff;
+            color: var(--accent);
+            border: 1px solid #bfdbfe;
+            border-radius: 5px;
+            padding: 4px 7px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            line-height: 1.2;
+            transition: all 0.15s ease;
+        }
+
+        .btn-edit-spec:hover:not(:disabled) {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .btn-del-spec {
+            background: #fff5f5;
+            color: var(--danger);
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            padding: 4px 7px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            line-height: 1.2;
+            transition: all 0.15s ease;
+        }
+
+        .btn-del-spec:hover:not(:disabled) {
+            background: var(--danger);
+            color: #ffffff;
+            border-color: var(--danger);
+        }
+
+        .edit-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 210;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .edit-modal-backdrop.open {
+            display: flex;
+        }
+
+        .edit-modal-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 10px;
+            padding: 22px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
+            border: 1px solid var(--border);
+        }
+
+        .btn-del-spec:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
 
         .section-row td {
@@ -545,13 +726,38 @@
 <div id="tokenPinModal" class="pin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tokenPinTitle">
     <div class="pin-modal-card">
         <div id="tokenPinTitle" class="pin-modal-title">Enter 6-Digit PIN</div>
-        <div class="pin-modal-sub">Token &amp; GitHub settings kholne ke liye PIN dalein.</div>
+        <div id="tokenPinSub" class="pin-modal-sub">Token &amp; GitHub settings kholne ke liye PIN dalein.</div>
         <label for="tokenPinInput" style="font-size:13px;">PIN</label>
         <input type="password" id="tokenPinInput" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="off" onkeydown="handlePinKeydown(event)">
         <div id="tokenPinError" class="pin-modal-err"></div>
         <div class="pin-modal-actions">
             <button type="button" class="btn-outline" onclick="closeTokenPinModal()">Cancel</button>
-            <button type="button" class="btn-secondary" onclick="verifyTokenPin()">Unlock</button>
+            <button type="button" id="tokenPinConfirmBtn" class="btn-secondary" onclick="verifyTokenPin()">Unlock</button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Specification Modal -->
+<div id="editSpecModal" class="edit-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editSpecModalTitle">
+    <div class="edit-modal-card">
+        <div id="editSpecModalTitle" class="pin-modal-title">Edit Specification</div>
+        <div class="pin-modal-sub" id="editSpecModalSub">Heading ya Detail update karein aur save karein.</div>
+
+        <div class="calc-group">
+            <label for="editSpecHeadingInput" style="font-size:13px;">Heading</label>
+            <input type="text" id="editSpecHeadingInput" placeholder="Enter heading...">
+        </div>
+
+        <div class="calc-group" style="margin-bottom:6px;">
+            <label for="editSpecDetailInput" style="font-size:13px;">Detail</label>
+            <input type="text" id="editSpecDetailInput" placeholder="Enter detail...">
+        </div>
+
+        <div id="editSpecError" class="pin-modal-err"></div>
+
+        <div class="pin-modal-actions">
+            <button type="button" class="btn-outline" onclick="closeEditSpecModal()">Cancel</button>
+            <button type="button" id="saveEditedSpecBtn" class="btn-save" onclick="confirmEditSpecification()">Save Changes</button>
         </div>
     </div>
 </div>
@@ -687,7 +893,47 @@
 
         <!-- Specifications & Photo Card -->
         <div id="deviceDetailCard" class="display-card">
-            <h3 id="deviceTitle"></h3>
+            <div class="display-card-header">
+                <h3 id="deviceTitle"></h3>
+                <button type="button" id="itemEditModeBtn" class="btn-item-edit" onclick="handleItemEditButtonClick()">
+                    <span id="itemEditBtnIcon">🔒</span>
+                    <span id="itemEditBtnLabel">Edit</span>
+                </button>
+            </div>
+
+            <!-- Full Item Edit Mode Panel (Unlocked via PIN 786977) -->
+            <div id="itemEditPanel" class="item-edit-box">
+                <strong style="color:var(--primary); font-size:15px;">Edit Sub-Item Details (Add / Edit / Delete)</strong>
+                <p style="margin:4px 0 12px 0; font-size:13px; color:#576574;">
+                    Jo bhi detail show ho rahi hai use yahan directly edit karein, nayi row add karein ya kisi detail ko delete karein.
+                </p>
+
+                <div class="calc-group" style="margin-bottom:10px;">
+                    <label for="editItemDescInput" style="font-size:13px;">Overview &amp; Details</label>
+                    <input type="text" id="editItemDescInput" placeholder="Overview & details...">
+                </div>
+
+                <div class="calc-group" style="margin-bottom:10px;">
+                    <label for="editItemNoteInput" style="font-size:13px;">Note / Acceptance Rule (Optional)</label>
+                    <input type="text" id="editItemNoteInput" placeholder="Optional note...">
+                </div>
+
+                <div class="calc-group" style="margin-bottom:10px;">
+                    <label for="editItemPhotoInput" style="font-size:13px;">Photo Path</label>
+                    <input type="text" id="editItemPhotoInput" placeholder="images/...">
+                </div>
+
+                <label style="font-size:13px; margin-bottom:4px;">Specifications / Details Rows</label>
+                <div id="itemEditRowsList" class="item-edit-rows"></div>
+
+                <div class="item-edit-toolbar">
+                    <button type="button" class="btn-secondary" onclick="addEditableSpecRow('', '')">+ Add New Detail</button>
+                    <div class="item-edit-actions-right">
+                        <button type="button" class="btn-outline" onclick="cancelItemEditMode()">Cancel</button>
+                        <button type="button" id="saveAllItemChangesBtn" class="btn-save" onclick="saveAllSubItemChanges()">Save All Changes</button>
+                    </div>
+                </div>
+            </div>
 
             <div id="deviceNoteBanner" class="note-banner"></div>
 
@@ -715,41 +961,22 @@
                 </div>
             </div>
 
-            <!-- Add New Specification & Direct GitHub Hardcode -->
-            <div class="add-spec-box">
-                <strong style="display:block; margin-bottom:10px; color:var(--primary);">
-                    + Add Information to This Item (Heading & Detail)
-                </strong>
-                <div class="add-spec-grid">
-                    <div>
-                        <label for="newSpecHeading" style="font-size:13px;">Heading</label>
-                        <input type="text" id="newSpecHeading" placeholder="e.g., Pull-out Load / Tolerance / Remark">
-                    </div>
-                    <div>
-                        <label for="newSpecDetail" style="font-size:13px;">Detail</label>
-                        <input type="text" id="newSpecDetail" placeholder="Enter detail value...">
-                    </div>
-                    <button type="button" id="saveAndPushBtn" class="btn-save" onclick="addAndSaveSpecification()">
-                        Save & Push to GitHub
-                    </button>
-                </div>
-                <div id="specSaveStatus" class="status-msg"></div>
+            <div id="specSaveStatus" class="status-msg"></div>
 
-                <div style="margin-top:12px;">
-                    <button type="button" class="btn-secondary" onclick="toggleHardcodeSnippet()">
-                        Show Code to Hardcode Saved Specs in JS
-                    </button>
-                </div>
+            <div style="margin-top:14px;">
+                <button type="button" class="btn-secondary" onclick="toggleHardcodeSnippet()">
+                    Show Code to Hardcode Saved Specs in JS
+                </button>
+            </div>
 
-                <div id="hardcodeArea" class="hardcode-area">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                        <span style="font-size:13px; font-weight:bold;">
-                            Copy & paste these lines inside <code>materialDetailsDatabase</code> in your code to hardcode manually:
-                        </span>
-                        <button type="button" class="btn-secondary" onclick="copyHardcodeSnippet()">Copy Code</button>
-                    </div>
-                    <pre id="hardcodeCodeOutput"></pre>
+            <div id="hardcodeArea" class="hardcode-area">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <span style="font-size:13px; font-weight:bold;">
+                        Copy & paste these lines inside <code>materialDetailsDatabase</code> in your code to hardcode manually:
+                    </span>
+                    <button type="button" class="btn-secondary" onclick="copyHardcodeSnippet()">Copy Code</button>
                 </div>
+                <pre id="hardcodeCodeOutput"></pre>
             </div>
         </div>
     </div>
@@ -802,10 +1029,35 @@
         syncLockIconState();
     }
 
-    function openTokenPinModal() {
+    let pendingPinPurpose = null; // null | "item-edit" | { cat, sub, heading }
+    let isSubItemEditOpen = false;
+
+    function openTokenPinModal(purpose = null) {
+        pendingPinPurpose = purpose;
         const modal = document.getElementById("tokenPinModal");
+        const titleEl = document.getElementById("tokenPinTitle");
+        const subEl = document.getElementById("tokenPinSub");
+        const confirmBtn = document.getElementById("tokenPinConfirmBtn");
         const input = document.getElementById("tokenPinInput");
         const err = document.getElementById("tokenPinError");
+
+        if (purpose === "item-edit") {
+            titleEl.innerText = "Unlock Edit (6-Digit PIN)";
+            subEl.innerText = "Sub-item ki details edit / add / delete karne ke liye PIN dalein.";
+            confirmBtn.innerText = "Unlock Edit";
+            confirmBtn.style.backgroundColor = "";
+        } else if (purpose && typeof purpose === "object") {
+            titleEl.innerText = "Confirm Delete (6-Digit PIN)";
+            subEl.innerText = `"${purpose.heading}" ko permanently delete karne ke liye PIN dalein.`;
+            confirmBtn.innerText = "Delete";
+            confirmBtn.style.backgroundColor = "#e74c3c";
+        } else {
+            titleEl.innerText = "Enter 6-Digit PIN";
+            subEl.innerText = "Token & GitHub settings kholne ke liye PIN dalein.";
+            confirmBtn.innerText = "Unlock";
+            confirmBtn.style.backgroundColor = "";
+        }
+
         err.innerText = "";
         input.value = "";
         modal.classList.add("open");
@@ -813,6 +1065,7 @@
     }
 
     function closeTokenPinModal() {
+        pendingPinPurpose = null;
         document.getElementById("tokenPinModal").classList.remove("open");
         document.getElementById("tokenPinError").innerText = "";
     }
@@ -823,10 +1076,18 @@
         const entered = input.value.trim();
 
         if (entered === TOKEN_ACCESS_PIN) {
-            isTokenPanelUnlocked = true;
-            sessionStorage.setItem(TOKEN_UNLOCK_SESSION_KEY, "1");
+            const purposeToRun = pendingPinPurpose;
             closeTokenPinModal();
-            syncLockIconState();
+
+            if (purposeToRun === "item-edit") {
+                activateSubItemEditPanel();
+            } else if (purposeToRun && typeof purposeToRun === "object") {
+                executeDeleteSpecification(purposeToRun.cat, purposeToRun.sub, purposeToRun.heading);
+            } else {
+                isTokenPanelUnlocked = true;
+                sessionStorage.setItem(TOKEN_UNLOCK_SESSION_KEY, "1");
+                syncLockIconState();
+            }
         } else {
             err.innerText = "Galat PIN hai.";
             input.value = "";
@@ -1149,6 +1410,390 @@
 
         removeCustomSpecFromStorage(category, subcategory, heading);
         return { ok: true, message: `Saved & permanently hardcoded into ${cfg.owner}/${cfg.repo} (${cfg.branch})!` };
+    }
+
+    function removeSpecFromHtmlSource(sourceHtml, category, subcategory, heading) {
+        const dbAnchor = sourceHtml.indexOf("const materialDetailsDatabase");
+        const searchStart = dbAnchor !== -1 ? dbAnchor : 0;
+
+        const catRe = new RegExp(`["']${escapeRegex(category.trim())}["']\\s*:\\s*\\{`);
+        const catMatch = catRe.exec(sourceHtml.slice(searchStart));
+        if (!catMatch) {
+            return { ok: false, reason: `Category "${category}" not found in file.` };
+        }
+        const catOpenBrace = searchStart + catMatch.index + catMatch[0].lastIndexOf("{");
+        const catCloseBrace = findMatchingClosingBrace(sourceHtml, catOpenBrace);
+        if (catCloseBrace === -1) {
+            return { ok: false, reason: `Could not parse category "${category}" block.` };
+        }
+
+        const catBlock = sourceHtml.slice(catOpenBrace, catCloseBrace + 1);
+        const subRe = new RegExp(`["']${escapeRegex(subcategory.trim())}["']\\s*:\\s*\\{`);
+        const subMatch = subRe.exec(catBlock);
+        if (!subMatch) {
+            return { ok: false, reason: `Item "${subcategory}" not found in file.` };
+        }
+
+        const subOpenBrace = catOpenBrace + subMatch.index + subMatch[0].lastIndexOf("{");
+        const subCloseBrace = findMatchingClosingBrace(sourceHtml, subOpenBrace);
+        if (subCloseBrace === -1) {
+            return { ok: false, reason: `Could not parse item "${subcategory}" block.` };
+        }
+
+        const subBlock = sourceHtml.slice(subOpenBrace, subCloseBrace + 1);
+        const specsRe = /["']?specs["']?\s*:\s*\{/;
+        const specsMatch = specsRe.exec(subBlock);
+        if (!specsMatch) {
+            return { ok: false, reason: `"specs" block not found for "${subcategory}".` };
+        }
+
+        const openBraceIdx = subOpenBrace + specsMatch.index + specsMatch[0].lastIndexOf("{");
+        const closeBraceIdx = findMatchingClosingBrace(sourceHtml, openBraceIdx);
+        if (closeBraceIdx === -1) {
+            return { ok: false, reason: `Could not locate closing brace of "specs".` };
+        }
+
+        const innerSpecs = sourceHtml.slice(openBraceIdx + 1, closeBraceIdx);
+        const keyRe = new RegExp(`(^|,?)([\\s\\r\\n]*)(?:["']${escapeRegex(heading)}["']|${escapeRegex(heading)})\\s*:\\s*`);
+        const keyMatch = keyRe.exec(innerSpecs);
+        if (!keyMatch) {
+            return { ok: false, notFoundInFile: true, reason: `"${heading}" was not hardcoded in GitHub file.` };
+        }
+
+        const keyStart = keyMatch.index;
+        let valPos = keyStart + keyMatch[0].length;
+        // Parse string value end safely
+        const quoteChar = innerSpecs[valPos];
+        if (quoteChar === '"' || quoteChar === "'" || quoteChar === "`") {
+            valPos++;
+            while (valPos < innerSpecs.length) {
+                if (innerSpecs[valPos] === "\\") {
+                    valPos += 2;
+                    continue;
+                }
+                if (innerSpecs[valPos] === quoteChar) {
+                    valPos++;
+                    break;
+                }
+                valPos++;
+            }
+        } else {
+            while (valPos < innerSpecs.length && innerSpecs[valPos] !== "," && innerSpecs[valPos] !== "\n") {
+                valPos++;
+            }
+        }
+
+        let afterVal = innerSpecs.slice(valPos);
+        const trailingCommaMatch = /^[\s\r\n]*,/.exec(afterVal);
+        let removeStart = keyStart;
+        let removeEnd = valPos;
+
+        if (trailingCommaMatch) {
+            // Remove leading whitespace/newline of this line + property + trailing comma
+            removeStart = keyStart + (keyMatch[1] ? keyMatch[1].length : 0);
+            removeEnd = valPos + trailingCommaMatch[0].length;
+        } else if (keyMatch[1] === ",") {
+            // Last entry in specs object: also remove the preceding comma
+            removeStart = keyStart;
+            removeEnd = valPos;
+        }
+
+        const updatedInner = innerSpecs.slice(0, removeStart) + innerSpecs.slice(removeEnd);
+        const updatedHtml = sourceHtml.slice(0, openBraceIdx + 1) + updatedInner + sourceHtml.slice(closeBraceIdx);
+        return { ok: true, html: updatedHtml };
+    }
+
+    async function deleteSpecFromGitHub(category, subcategory, heading) {
+        const cfg = getGhConfig();
+        if (!cfg.token) {
+            return { ok: false, message: "Deleted locally. Unlock top-right lock icon to sync deletion to GitHub." };
+        }
+
+        const authHeader = cfg.token.startsWith("github_pat_")
+            ? `Bearer ${cfg.token}`
+            : `token ${cfg.token}`;
+
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}`;
+        const headers = {
+            "Authorization": authHeader,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+        };
+
+        const getRes = await fetch(apiUrl, { headers });
+        if (!getRes.ok) {
+            const errData = await getRes.json().catch(() => ({}));
+            return { ok: false, message: `Deleted locally, but GitHub read failed (${getRes.status}): ${errData.message || getRes.statusText}` };
+        }
+
+        const fileData = await getRes.json();
+        const currentContent = base64ToUtf8(fileData.content);
+
+        const removed = removeSpecFromHtmlSource(currentContent, category, subcategory, heading);
+        if (!removed.ok) {
+            if (removed.notFoundInFile) {
+                return { ok: true, message: `Deleted "${heading}" permanently!` };
+            }
+            return { ok: false, message: `Deleted locally, but GitHub removal skipped: ${removed.reason}` };
+        }
+
+        const putUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}`;
+        const putRes = await fetch(putUrl, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify({
+                message: `Delete spec "${heading}" from ${subcategory}`,
+                content: utf8ToBase64(removed.html),
+                sha: fileData.sha,
+                branch: cfg.branch
+            })
+        });
+
+        if (!putRes.ok) {
+            const errData = await putRes.json().catch(() => ({}));
+            return { ok: false, message: `Deleted locally, but GitHub commit failed (${putRes.status}): ${errData.message || errData.statusText}` };
+        }
+
+        return { ok: true, message: `Deleted "${heading}" & removed from ${cfg.owner}/${cfg.repo} (${cfg.branch})!` };
+    }
+
+    function updateSpecInHtmlSource(sourceHtml, category, subcategory, oldHeading, newHeading, newDetail) {
+        const dbAnchor = sourceHtml.indexOf("const materialDetailsDatabase");
+        const searchStart = dbAnchor !== -1 ? dbAnchor : 0;
+
+        const catRe = new RegExp(`["']${escapeRegex(category.trim())}["']\s*:\s*\{`);
+        const catMatch = catRe.exec(sourceHtml.slice(searchStart));
+        if (!catMatch) {
+            return { ok: false, reason: `Category "${category}" not found in file.` };
+        }
+        const catOpenBrace = searchStart + catMatch.index + catMatch[0].lastIndexOf("{");
+        const catCloseBrace = findMatchingClosingBrace(sourceHtml, catOpenBrace);
+        if (catCloseBrace === -1) {
+            return { ok: false, reason: `Could not parse category "${category}" block.` };
+        }
+
+        const catBlock = sourceHtml.slice(catOpenBrace, catCloseBrace + 1);
+        const subRe = new RegExp(`["']${escapeRegex(subcategory.trim())}["']\s*:\s*\{`);
+        const subMatch = subRe.exec(catBlock);
+        if (!subMatch) {
+            return { ok: false, reason: `Item "${subcategory}" not found in file.` };
+        }
+
+        const subOpenBrace = catOpenBrace + subMatch.index + subMatch[0].lastIndexOf("{");
+        const subCloseBrace = findMatchingClosingBrace(sourceHtml, subOpenBrace);
+        if (subCloseBrace === -1) {
+            return { ok: false, reason: `Could not parse item "${subcategory}" block.` };
+        }
+
+        const subBlock = sourceHtml.slice(subOpenBrace, subCloseBrace + 1);
+        const specsRe = /["']?specs["']?\s*:\s*\{/;
+        const specsMatch = specsRe.exec(subBlock);
+
+        // If item did not have a specs block yet in sourceHtml, create one with the new entry
+        if (!specsMatch) {
+            const beforeSubClose = sourceHtml.slice(subOpenBrace + 1, subCloseBrace).trimEnd();
+            const needsSubComma = beforeSubClose.length > 0 && !beforeSubClose.endsWith(",");
+            const newSpecsBlock =
+                `${needsSubComma ? "," : ""}
+            specs: {
+` +
+                `                ${JSON.stringify(newHeading)}: ${JSON.stringify(newDetail)}
+` +
+                `            }`;
+
+            let subInsertPos = subCloseBrace;
+            while (subInsertPos > subOpenBrace + 1 && (sourceHtml[subInsertPos - 1] === " " || sourceHtml[subInsertPos - 1] === "	")) {
+                subInsertPos--;
+            }
+            return { ok: true, html: sourceHtml.slice(0, subInsertPos) + newSpecsBlock + "
+        " + sourceHtml.slice(subCloseBrace) };
+        }
+
+        const openBraceIdx = subOpenBrace + specsMatch.index + specsMatch[0].lastIndexOf("{");
+        const closeBraceIdx = findMatchingClosingBrace(sourceHtml, openBraceIdx);
+        if (closeBraceIdx === -1) {
+            return { ok: false, reason: `Could not locate closing brace of "specs".` };
+        }
+
+        const innerSpecs = sourceHtml.slice(openBraceIdx + 1, closeBraceIdx);
+        const keyRe = new RegExp(`(^|,?)([\s\r\n]*)(?:["']${escapeRegex(oldHeading)}["']|${escapeRegex(oldHeading)})\s*:\s*`);
+        const keyMatch = keyRe.exec(innerSpecs);
+
+        const replacementPair = `${JSON.stringify(newHeading)}: ${JSON.stringify(newDetail)}`;
+
+        if (keyMatch) {
+            const keyStart = keyMatch.index;
+            let valPos = keyStart + keyMatch[0].length;
+            const quoteChar = innerSpecs[valPos];
+            if (quoteChar === '"' || quoteChar === "'" || quoteChar === "`") {
+                valPos++;
+                while (valPos < innerSpecs.length) {
+                    if (innerSpecs[valPos] === "\\") {
+                        valPos += 2;
+                        continue;
+                    }
+                    if (innerSpecs[valPos] === quoteChar) {
+                        valPos++;
+                        break;
+                    }
+                    valPos++;
+                }
+            } else {
+                while (valPos < innerSpecs.length && innerSpecs[valPos] !== "," && innerSpecs[valPos] !== "\n") {
+                    valPos++;
+                }
+            }
+
+            const propStart = keyStart + (keyMatch[1] ? keyMatch[1].length : 0) + (keyMatch[2] ? keyMatch[2].length : 0);
+            const updatedInner = innerSpecs.slice(0, propStart) + replacementPair + innerSpecs.slice(valPos);
+            return { ok: true, html: sourceHtml.slice(0, openBraceIdx + 1) + updatedInner + sourceHtml.slice(closeBraceIdx) };
+        }
+
+        // If oldHeading was only in localStorage / not yet hardcoded in sourceHtml, append newHeading: newDetail
+        const trimmedBefore = innerSpecs.trimEnd();
+        const needsComma = trimmedBefore.length > 0 && !trimmedBefore.endsWith(",");
+        const newEntryLine = `${needsComma ? "," : ""}
+                    ${replacementPair}`;
+        let insertPos = closeBraceIdx;
+        while (insertPos > openBraceIdx + 1 && (sourceHtml[insertPos - 1] === " " || sourceHtml[insertPos - 1] === "	")) {
+            insertPos--;
+        }
+        return { ok: true, html: sourceHtml.slice(0, insertPos) + newEntryLine + "
+                " + sourceHtml.slice(closeBraceIdx) };
+    }
+
+    async function updateSpecOnGitHub(category, subcategory, oldHeading, newHeading, newDetail) {
+        const cfg = getGhConfig();
+        if (!cfg.token) {
+            return { ok: false, message: "Updated & saved locally. Unlock top-right lock icon to sync update to GitHub." };
+        }
+
+        const authHeader = cfg.token.startsWith("github_pat_")
+            ? `Bearer ${cfg.token}`
+            : `token ${cfg.token}`;
+
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}`;
+        const headers = {
+            "Authorization": authHeader,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+        };
+
+        const getRes = await fetch(apiUrl, { headers });
+        if (!getRes.ok) {
+            const errData = await getRes.json().catch(() => ({}));
+            return { ok: false, message: `Updated locally, but GitHub read failed (${getRes.status}): ${errData.message || getRes.statusText}` };
+        }
+
+        const fileData = await getRes.json();
+        const currentContent = base64ToUtf8(fileData.content);
+
+        const updated = updateSpecInHtmlSource(currentContent, category, subcategory, oldHeading, newHeading, newDetail);
+        if (!updated.ok) {
+            return { ok: false, message: `Updated locally, but GitHub sync skipped: ${updated.reason}` };
+        }
+
+        const putUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}`;
+        const putRes = await fetch(putUrl, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify({
+                message: `Update spec "${newHeading}" in ${subcategory}`,
+                content: utf8ToBase64(updated.html),
+                sha: fileData.sha,
+                branch: cfg.branch
+            })
+        });
+
+        if (!putRes.ok) {
+            const errData = await putRes.json().catch(() => ({}));
+            return { ok: false, message: `Updated locally, but GitHub commit failed (${putRes.status}): ${errData.message || putRes.statusText}` };
+        }
+
+        removeCustomSpecFromStorage(category, subcategory, oldHeading);
+        removeCustomSpecFromStorage(category, subcategory, newHeading);
+        return { ok: true, message: `Updated "${newHeading}" & saved to ${cfg.owner}/${cfg.repo} (${cfg.branch})!` };
+    }
+
+    let editingSpecContext = null;
+
+    function openEditSpecModal(heading, currentValue) {
+        const cat = selectedCategory;
+        const sub = selectedSubcategory;
+        if (!cat || !sub || !materialDetailsDatabase[cat]?.[sub]) return;
+
+        editingSpecContext = { cat, sub, oldHeading: heading };
+        document.getElementById("editSpecModalTitle").innerText = "Edit Detail";
+        document.getElementById("editSpecModalSub").innerText = `${cat} — ${sub}`;
+        document.getElementById("editSpecHeadingInput").value = heading;
+        document.getElementById("editSpecDetailInput").value = currentValue;
+        document.getElementById("editSpecError").innerText = "";
+
+        document.getElementById("editSpecModal").classList.add("open");
+        setTimeout(() => document.getElementById("editSpecDetailInput").focus(), 20);
+    }
+
+    function closeEditSpecModal() {
+        editingSpecContext = null;
+        document.getElementById("editSpecModal").classList.remove("open");
+        document.getElementById("editSpecError").innerText = "";
+    }
+
+    async function confirmEditSpecification() {
+        if (!editingSpecContext) return;
+        const { cat, sub, oldHeading } = editingSpecContext;
+
+        const newHeading = document.getElementById("editSpecHeadingInput").value.trim();
+        const newDetail = document.getElementById("editSpecDetailInput").value.trim();
+        const errEl = document.getElementById("editSpecError");
+        const saveBtn = document.getElementById("saveEditedSpecBtn");
+
+        if (!newHeading || !newDetail) {
+            errEl.innerText = "Heading aur Detail dono bharna zaroori hai.";
+            return;
+        }
+
+        const itemObj = materialDetailsDatabase[cat]?.[sub];
+        if (!itemObj) return;
+        if (!itemObj.specs) itemObj.specs = {};
+
+        // Rebuild specs object preserving order and replacing oldHeading cleanly
+        const rebuiltSpecs = {};
+        let replaced = false;
+        Object.keys(itemObj.specs).forEach(k => {
+            if (k === oldHeading) {
+                rebuiltSpecs[newHeading] = newDetail;
+                replaced = true;
+            } else {
+                rebuiltSpecs[k] = itemObj.specs[k];
+            }
+        });
+        if (!replaced) {
+            rebuiltSpecs[newHeading] = newDetail;
+        }
+
+        itemObj.specs = rebuiltSpecs;
+
+        // Update localStorage backup
+        removeCustomSpecFromStorage(cat, sub, oldHeading);
+        saveCustomSpecToStorage(cat, sub, newHeading, newDetail);
+
+        renderSpecsTable(itemObj.specs);
+        refreshHardcodeOutputIfVisible();
+        closeEditSpecModal();
+
+        const statusEl = document.getElementById("specSaveStatus");
+        statusEl.style.color = "#2c3e50";
+        statusEl.innerText = `Saving updated "${newHeading}"...`;
+
+        try {
+            const ghResult = await updateSpecOnGitHub(cat, sub, oldHeading, newHeading, newDetail);
+            statusEl.style.color = ghResult.ok ? "#27ae60" : "#d35400";
+            statusEl.innerText = ghResult.message;
+        } catch (err) {
+            statusEl.style.color = "#d35400";
+            statusEl.innerText = `Updated locally. GitHub error: ${err.message}`;
+        }
     }
 
     // --- TAB SWITCHER ---
@@ -2043,8 +2688,6 @@
                     "Model": "FIS EP Epoxy Mortar Cartridge",
                     "Volume": "585 ml",
                     "Make": "FISCHER"
-,
-                    "remark": "111"
                 }
             },
             "FIS V Plus Injection Mortar Cartridge 360 ML-FISCHER": {
@@ -2422,11 +3065,218 @@
                 const cleanTitle = specKey.replace(/^-+|-+$/g, '').trim();
                 tr.innerHTML = `<td colspan="2">${cleanTitle}</td>`;
             } else {
-                tr.innerHTML = `<th>${specKey}</th><td>${specs[specKey]}</td>`;
+                const th = document.createElement('th');
+                th.textContent = specKey;
+
+                const tdVal = document.createElement('td');
+                tdVal.textContent = specs[specKey];
+
+                tr.appendChild(th);
+                tr.appendChild(tdVal);
             }
             tbody.appendChild(tr);
         });
     }
+
+    function requestDeleteSpecification(heading) {
+        const cat = selectedCategory;
+        const sub = selectedSubcategory;
+        if (!cat || !sub || !materialDetailsDatabase[cat]?.[sub]) return;
+        openTokenPinModal({ cat, sub, heading });
+    }
+
+    async function executeDeleteSpecification(cat, sub, heading) {
+        if (!materialDetailsDatabase[cat]?.[sub]?.specs) return;
+
+        const statusEl = document.getElementById('specSaveStatus');
+        delete materialDetailsDatabase[cat][sub].specs[heading];
+        removeCustomSpecFromStorage(cat, sub, heading);
+        renderSpecsTable(materialDetailsDatabase[cat][sub].specs);
+        refreshHardcodeOutputIfVisible();
+
+        statusEl.style.color = "#2c3e50";
+        statusEl.innerText = `Deleting "${heading}" & syncing with GitHub...`;
+
+        try {
+            const ghResult = await deleteSpecFromGitHub(cat, sub, heading);
+            statusEl.style.color = ghResult.ok ? "#27ae60" : "#d35400";
+            statusEl.innerText = ghResult.message;
+        } catch (err) {
+            statusEl.style.color = "#d35400";
+            statusEl.innerText = `Deleted locally. GitHub error: ${err.message}`;
+        }
+    }
+
+    function syncItemEditButtonLabel() {
+        const btn = document.getElementById('itemEditModeBtn');
+        const icon = document.getElementById('itemEditBtnIcon');
+        const label = document.getElementById('itemEditBtnLabel');
+        if (!btn || !icon || !label) return;
+        if (isSubItemEditOpen) {
+            btn.classList.add('editing');
+            icon.innerText = '🔓';
+            label.innerText = 'Editing';
+        } else {
+            btn.classList.remove('editing');
+            icon.innerText = '🔒';
+            label.innerText = 'Edit';
+        }
+    }
+
+    function handleItemEditButtonClick() {
+        if (!selectedCategory || !selectedSubcategory || !materialDetailsDatabase[selectedCategory]?.[selectedSubcategory]) return;
+        if (isSubItemEditOpen) {
+            cancelItemEditMode();
+        } else {
+            openTokenPinModal("item-edit");
+        }
+    }
+
+    function addEditableSpecRow(heading = '', detail = '') {
+        const listEl = document.getElementById('itemEditRowsList');
+        const row = document.createElement('div');
+        row.className = 'item-edit-row';
+
+        const hInput = document.createElement('input');
+        hInput.type = 'text';
+        hInput.className = 'edit-row-heading';
+        hInput.placeholder = 'Heading / Field';
+        hInput.value = heading;
+
+        const dInput = document.createElement('input');
+        dInput.type = 'text';
+        dInput.className = 'edit-row-detail';
+        dInput.placeholder = 'Detail / Value';
+        dInput.value = detail;
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-del-spec';
+        delBtn.title = 'Delete this row';
+        delBtn.textContent = '🗑';
+        delBtn.onclick = () => row.remove();
+
+        row.appendChild(hInput);
+        row.appendChild(dInput);
+        row.appendChild(delBtn);
+        listEl.appendChild(row);
+    }
+
+    function activateSubItemEditPanel() {
+        const cat = selectedCategory;
+        const sub = selectedSubcategory;
+        const item = materialDetailsDatabase[cat]?.[sub];
+        if (!item) return;
+
+        isSubItemEditOpen = true;
+        syncItemEditButtonLabel();
+
+        document.getElementById('editItemDescInput').value = item.description || '';
+        document.getElementById('editItemNoteInput').value = item.note || '';
+        document.getElementById('editItemPhotoInput').value = item.photo || '';
+
+        const listEl = document.getElementById('itemEditRowsList');
+        listEl.innerHTML = '';
+
+        const specs = item.specs || {};
+        Object.keys(specs).forEach(k => {
+            if (k.startsWith('---') && k.endsWith('---')) {
+                const sec = document.createElement('div');
+                sec.className = 'item-edit-section-label';
+                sec.textContent = k.replace(/^-+|-+$/g, '').trim();
+                listEl.appendChild(sec);
+            } else {
+                addEditableSpecRow(k, specs[k]);
+            }
+        });
+
+        document.getElementById('itemEditPanel').classList.add('active');
+    }
+
+    function cancelItemEditMode() {
+        isSubItemEditOpen = false;
+        syncItemEditButtonLabel();
+        document.getElementById('itemEditPanel').classList.remove('active');
+    }
+
+    async function saveAllSubItemChanges() {
+        const cat = selectedCategory;
+        const sub = selectedSubcategory;
+        const item = materialDetailsDatabase[cat]?.[sub];
+        if (!item) return;
+
+        const newDesc = document.getElementById('editItemDescInput').value.trim();
+        const newNote = document.getElementById('editItemNoteInput').value.trim();
+        const newPhoto = document.getElementById('editItemPhotoInput').value.trim();
+
+        const rebuiltSpecs = {};
+        const oldSpecs = item.specs || {};
+
+        // Preserve any section headers from original specs if present
+        const sectionKeys = Object.keys(oldSpecs).filter(k => k.startsWith('---') && k.endsWith('---'));
+        const rows = document.querySelectorAll('#itemEditRowsList .item-edit-row');
+        rows.forEach(r => {
+            const h = r.querySelector('.edit-row-heading')?.value.trim() || '';
+            const d = r.querySelector('.edit-row-detail')?.value.trim() || '';
+            if (h) {
+                rebuiltSpecs[h] = d;
+            }
+        });
+
+        item.description = newDesc;
+        item.note = newNote;
+        item.photo = newPhoto;
+        item.specs = rebuiltSpecs;
+
+        // Save in localStorage so changes persist across refreshes
+        let savedMap = {};
+        try {
+            savedMap = JSON.parse(localStorage.getItem(CUSTOM_SPECS_STORAGE_KEY) || '{}');
+        } catch (e) {
+            savedMap = {};
+        }
+        if (!savedMap[cat]) savedMap[cat] = {};
+        savedMap[cat][sub] = {
+            __description: newDesc,
+            __note: newNote,
+            __photo: newPhoto,
+            __specs: rebuiltSpecs
+        };
+        localStorage.setItem(CUSTOM_SPECS_STORAGE_KEY, JSON.stringify(savedMap));
+
+        cancelItemEditMode();
+        displayDeviceDetails();
+
+        const statusEl = document.getElementById('specSaveStatus');
+        statusEl.style.color = '#27ae60';
+        statusEl.innerText = 'All changes saved & updated!';
+    }
+
+    // Load full sub-item overrides from localStorage if present
+    const origLoadSavedSpecs = loadSavedSpecsIntoDatabase;
+    loadSavedSpecsIntoDatabase = function () {
+        origLoadSavedSpecs();
+        try {
+            const raw = localStorage.getItem(CUSTOM_SPECS_STORAGE_KEY);
+            if (!raw) return;
+            const saved = JSON.parse(raw);
+            Object.keys(saved).forEach(cat => {
+                if (!materialDetailsDatabase[cat]) return;
+                Object.keys(saved[cat]).forEach(sub => {
+                    const entry = saved[cat][sub];
+                    if (!materialDetailsDatabase[cat][sub] || !entry) return;
+                    if (entry.__specs && typeof entry.__specs === 'object') {
+                        materialDetailsDatabase[cat][sub].specs = entry.__specs;
+                        if (typeof entry.__description === 'string') materialDetailsDatabase[cat][sub].description = entry.__description;
+                        if (typeof entry.__note === 'string') materialDetailsDatabase[cat][sub].note = entry.__note;
+                        if (typeof entry.__photo === 'string') materialDetailsDatabase[cat][sub].photo = entry.__photo;
+                    }
+                });
+            });
+        } catch (e) {
+            // ignore
+        }
+    };
 
     function displayDeviceDetails() {
         const cat = selectedCategory;
@@ -2435,6 +3285,7 @@
 
         if (!cat || !sub || !materialDetailsDatabase[cat]?.[sub]) {
             detailCard.style.display = 'none';
+            cancelItemEditMode();
             return;
         }
 
@@ -2443,6 +3294,7 @@
         document.getElementById('deviceTitle').innerText = `${cat} — ${sub}`;
         document.getElementById('deviceDescription').innerText = item.description || "No description available.";
         document.getElementById('specSaveStatus').innerText = "";
+        syncItemEditButtonLabel();
 
         const noteBanner = document.getElementById('deviceNoteBanner');
         if (item.note && item.note.trim() !== "") {
