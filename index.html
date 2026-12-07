@@ -24,7 +24,7 @@
 
         h1, h2, h3 { text-align: center; color: var(--primary); margin-top: 0; }
 
-        .container { max-width: 1000px; margin: 0 auto; }
+        .container { max-width: 1050px; margin: 0 auto; }
 
         /* Top Tab Navigation */
         .top-tabs {
@@ -69,7 +69,7 @@
 
         .calc-group { margin-bottom: 15px; }
         label { display: block; margin-bottom: 6px; font-weight: bold; color: var(--primary); }
-        input[type="number"], select {
+        input[type="number"], input[type="text"], select {
             width: 100%;
             padding: 12px;
             border: 1px solid #ccc;
@@ -197,6 +197,7 @@
             border: 1px solid var(--border);
             padding: 9px 12px;
             text-align: left;
+            vertical-align: top;
         }
 
         .spec-table th {
@@ -212,6 +213,17 @@
             text-transform: uppercase;
             font-size: 12px;
             letter-spacing: 0.5px;
+        }
+
+        .note-banner {
+            background: #fff8e6;
+            border-left: 4px solid #f39c12;
+            padding: 10px 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 13.5px;
+            color: #7d5a00;
+            display: none;
         }
 
         @media (max-width: 768px) {
@@ -284,7 +296,7 @@
             </div>
 
             <div class="calc-group">
-                <label for="subcategorySelect">2. Select Subcategory / Device / Model</label>
+                <label for="subcategorySelect">2. Select Subcategory / Device / Item</label>
                 <select id="subcategorySelect" onchange="displayDeviceDetails()" disabled>
                     <option value="">-- Choose Subcategory / Device --</option>
                 </select>
@@ -294,6 +306,8 @@
         <div id="deviceDetailCard" class="display-card">
             <h3 id="deviceTitle"></h3>
 
+            <div id="deviceNoteBanner" class="note-banner"></div>
+
             <div class="detail-layout">
                 <div>
                     <div class="info-item" style="margin-bottom: 15px;">
@@ -301,18 +315,18 @@
                         <p id="deviceDescription" style="margin: 6px 0 0 0; line-height: 1.5; font-size: 14px;"></p>
                     </div>
 
-                    <strong>Technical Specifications:</strong>
+                    <strong>Technical Specifications & Variants:</strong>
                     <table class="spec-table" id="deviceSpecsTable">
                         <tbody></tbody>
                     </table>
                 </div>
 
                 <div class="photo-box">
-                    <strong style="display:block; margin-bottom:10px;">Device / Label Photo</strong>
+                    <strong style="display:block; margin-bottom:10px;">Device / Material Photo</strong>
                     <img id="devicePhoto" src="" alt="Device Image" style="display:none;"
                          onerror="this.style.display='none'; document.getElementById('photoFallback').style.display='block';">
                     <div id="photoFallback" class="photo-placeholder">
-                        GitHub par photo dikhane ke liye file upload karein:<br>
+                        Photo add karne ke liye GitHub repo mein file upload karein:<br>
                         <code id="expectedPhotoPath"></code>
                     </div>
                 </div>
@@ -407,7 +421,7 @@
         `;
     }
 
-    // --- MATERIAL DETAILS DATABASE ---
+    // --- COMPLETE MATERIAL DETAILS DATABASE ---
     const materialDetailsDatabase = {
         "Solar Modules": {
             "Premier Energies — PE-132-610THGB-G12R (610W)": {
@@ -554,123 +568,233 @@
                 }
             }
         },
-        "Electrical": {
-            "Inverter": {
-                description: "Solar power conversion unit jo DC output ko AC power mein convert karta hai.",
-                photo: "images/electrical/inverter.jpg",
+
+        "Distribution Boxes & Protection (ACDB / DCDB / MCB / SPD)": {
+            "ACDB (AC Distribution Box)": {
+                description: "AC Distribution Boxes for Single-Phase & Three-Phase Solar String Inverters.",
+                photo: "images/electrical/acdb.jpg",
                 specs: {
-                    "Protection Rating": "IP65 / IP66",
-                    "Mounting": "Wall / Bracket Mounted",
-                    "Cooling": "Natural / Smart Fan Cooling",
-                    "Interface": "LED / LCD Display & Monitoring"
+                    "--- Available Models ---": "",
+                    "1–3 kW (1-Phase)": "ACDB 1-3KW (1PH INV-16A) — 1-Phase String Inverter",
+                    "3–5 kW (1-Phase)": "ACDB 3-5KW (1PH INV-32A) — 1-Phase String Inverter",
+                    "5–8 kW (3-Phase)": "ACDB BETA NORMAL 5-8KW (3-PHASE)",
+                    "Above 8 kW": "ACDB BETA NORMAL (MORE THAN 8KW)",
+                    "40A Variant": "ACDB 40A"
                 }
             },
-            "ACDB / DCDB Box": {
-                description: "AC aur DC distribution boxes jisme protection aur isolation devices lage hote hain.",
-                photo: "images/electrical/dcdb-box.jpg",
+            "DCDB (DC Distribution Box)": {
+                description: "DC Distribution Box for string protection and isolation.",
+                photo: "images/electrical/dcdb.jpg",
                 specs: {
-                    "Enclosure Type": "Weatherproof Enclosure",
-                    "Protection Devices": "MCB, MCCB, SPD, Fuse",
-                    "Cable Entry": "Glanded Entry with Sealing",
-                    "Earthing": "Dedicated Earth Busbar"
+                    "--- Available Model ---": "",
+                    "1–4 kW DCDB": "DCDB 1-4 KW MCB (1-in / 1-out, 600V)"
                 }
             },
-            "Optimizer": {
-                description: "Module-level power electronics device jo shading ya mismatch loss kam karne ke liye use hota hai.",
-                photo: "images/electrical/optimizer.jpg",
+            "MCB (Make: Eaton)": {
+                description: "AC Miniature Circuit Breakers (MCB) — Eaton make.",
+                photo: "images/electrical/mcb-eaton.jpg",
                 specs: {
-                    "Connector Type": "MC4 Compatible",
-                    "Ingress Protection": "IP67 / IP68",
-                    "Bracket Thickness": "2.0 mm (approx.)",
-                    "Certification": "IEC / TUV Compliance"
+                    "--- 2-Pole (2P) Ratings ---": "",
+                    "20A / 2P": "AC MCB 20A/2P — EATON",
+                    "32A / 2P": "AC MCB 32A/2P — EATON",
+                    "--- 4-Pole (4P) Ratings ---": "",
+                    "32A / 4P": "AC MCB 32A/4P — EATON",
+                    "40A / 4P": "AC MCB 40A/4P — EATON",
+                    "63A / 4P": "AC MCB 63A/4P — EATON"
                 }
             },
-            "Meter Box": {
-                description: "Energy meter aur allied accessories ko surakshit rakhne ke liye enclosure.",
-                photo: "images/electrical/meter-box.jpg",
+            "SPD (Make: Phoenix Contact)": {
+                description: "AC & DC Surge Protection Devices (SPD) — Phoenix Contact make.",
+                photo: "images/electrical/spd-phoenix.jpg",
                 specs: {
-                    "Body Material": "MS / FRP / Polycarbonate",
-                    "Wall Tolerance": "±0.5 mm (for MS)",
-                    "Ingress Protection": "IP54 / IP65",
-                    "Locking": "Padlock / Key Lock Provision"
+                    "--- AC SPD ---": "",
+                    "1-Phase AC SPD": "VAL-MS-320/40/1+1-GY (Part No: 1086590) — Phoenix Contact",
+                    "3-Phase AC SPD (Type 2)": "VAL-MS-EE-T2-3+1-320 (Type 2) — Phoenix Contact",
+                    "--- DC SPD ---": "",
+                    "DC SPD (Type 2)": "VAL-MS 600DC-PV/2+0 (Part No: 1156902) — Phoenix Contact"
                 }
             }
         },
-        "Earthing": {
-            "Copper Bonded Rod 1M": {
-                description: "1 meter copper-bonded earthing electrode for fault current dissipation.",
-                photo: "images/earthing/rod-1m.jpg",
+
+        "Cables & Connectors": {
+            "DC Cable (4 sq.mm & 2.5 sq.mm)": {
+                description: "Copper & Flexible Copper Solar DC Cables (Red & Black).",
+                photo: "images/cables/dc-cable.jpg",
                 specs: {
-                    "Length": "1000 mm",
-                    "Typical Diameter": "14.2 mm / 17.2 mm",
-                    "Copper Coating": "Min. 250 microns",
-                    "Straightness Tolerance": "< 2 mm per meter"
+                    "--- 4 sq.mm Copper DC Cable ---": "",
+                    "Polycab (Red)": "Cu DC Cable 1C × 4 sqmm — Red (POLYCAB)",
+                    "Polycab (Black)": "Cu DC Cable 1C × 4 sqmm — Black (POLYCAB)",
+                    "Finolex Flexible (Red)": "Cu Flexible DC Cable 1C × 4 sqmm — Red (FINOLEX)",
+                    "Finolex Flexible (Black)": "Cu Flexible DC Cable 1C × 4 sqmm — Black (FINOLEX)",
+                    "--- 2.5 sq.mm Copper DC Cable ---": "",
+                    "RR Kabel (Red)": "Cu DC Cable 1C × 2.5 sqmm — Red (RR KABEL)",
+                    "RR Kabel (Black)": "Cu DC Cable 1C × 2.5 sqmm — Black (RR KABEL)"
                 }
             },
-            "Copper Bonded Rod 3M": {
-                description: "3 meter deep-earth copper-bonded electrode for low earth resistance.",
-                photo: "images/earthing/rod-3m.jpg",
+            "LA & Earthing Cable (1C × 16 sq.mm)": {
+                description: "16 sq.mm Flexible Aluminum & Copper Yellow/Green Earthing / Lightning Arrester Cables.",
+                photo: "images/cables/la-cable-16sqmm.jpg",
                 specs: {
-                    "Length": "3000 mm",
-                    "Typical Diameter": "14.2 mm / 17.2 mm",
-                    "Copper Coating": "Min. 250 microns",
-                    "Straightness Tolerance": "< 2 mm per meter"
+                    "--- Aluminum Flexible (1C × 16 sq.mm) ---": "",
+                    "Jainflex": "Al Flexible Earthing Cable 1C × 16 sqmm — Yellow/Green (JAINFLEX)",
+                    "Kanbery": "Al Flexible Earthing Cable 1C × 16 sqmm — Yellow/Green (Kanbery)",
+                    "Flipcab": "Al Flexible Earthing Cable 1C × 16 sqmm — Yellow/Green (FLIPCAB)",
+                    "--- Copper Flexible (1C × 16 sq.mm) ---": "",
+                    "Polycab": "Cu Flexible Earthing Cable 1C × 16 sqmm — Yellow/Green (POLYCAB)"
                 }
             },
-            "PVC Chamber": {
-                description: "Earth pit inspection aur maintenance ke liye protective chamber.",
-                photo: "images/earthing/pvc-chamber.jpg",
+            "AC Wire (1C × 16 sq.mm)": {
+                description: "16 sq.mm Copper Flexible AC Wires (Red & Black).",
+                photo: "images/cables/ac-wire-16sqmm.jpg",
                 specs: {
-                    "Material": "UV-Resistant PVC / Polymer",
-                    "Lid Load Capacity": "Heavy / Medium Duty Cover",
-                    "Weather Resistance": "UV & Moisture Resistant"
+                    "--- Black AC Wire (1C × 16 sq.mm) ---": "",
+                    "KEI": "Cu Flexible AC Wire 1C × 16 sqmm — Black (KEI)",
+                    "Polycab": "Cu Flexible AC Wire 1C × 16 sqmm — Black (POLYCAB)",
+                    "RR Kabel (Black)": "Cu Flexible AC Wire 1C × 16 sqmm — Black (RR KABEL)",
+                    "--- Red AC Wire (1C × 16 sq.mm) ---": "",
+                    "RR Kabel (Red)": "Cu Flexible AC Wire 1C × 16 sqmm — Red (RR KABEL)"
                 }
             },
-            "Bentonite Powder": {
-                description: "Backfill compound jo soil conductivity aur moisture retention badhata hai.",
-                photo: "images/earthing/bentonite.jpg",
+            "Earthing Cable (1C × 4 sq.mm)": {
+                description: "4 sq.mm Copper Flexible Yellow/Green Earthing Cables.",
+                photo: "images/cables/earthing-cable-4sqmm.jpg",
                 specs: {
-                    "Form": "Fine Free-Flowing Powder",
-                    "Moisture Protection": "Sealed Moisture-Proof Bag",
-                    "Application": "Earth Pit Backfill"
+                    "--- Approved Makes (1C × 4 sq.mm Yellow/Green) ---": "",
+                    "Rimpluskabel (RPK)": "Cu Flexible Earthing Cable 1C × 4 sqmm — Yellow/Green (RPK)",
+                    "RR Kabel": "Cu Flexible Earthing Cable 1C × 4 sqmm — Yellow/Green (RR KABEL)",
+                    "Flipcab": "Cu Flexible Earthing Cable 1C × 4 sqmm — Yellow/Green (FLIPCAB)",
+                    "Ollvin": "Cu Flexible Earthing Cable 1C × 4 sqmm — Yellow/Green (OLLVIN)"
+                }
+            },
+            "MC4 Connectors (Make: Stäubli)": {
+                description: "Original Stäubli MC4 Male & Female Connectors for 4 sq.mm DC Cable.",
+                photo: "images/cables/mc4-staubli.jpg",
+                specs: {
+                    "Cable Compatibility": "4 sq.mm DC Cable",
+                    "Female Connector": "32.0016P0001-UR — STAUBLI",
+                    "Male Connector": "32.0017P0001-UR — STAUBLI"
                 }
             }
         },
-        "Cables & Conduits": {
-            "MC4 Connectors (M/F)": {
-                description: "Male aur Female solar PV string connectors with locking clip.",
-                photo: "images/cables/mc4.jpg",
+
+        "Fasteners, Nuts & Washers": {
+            "Anchor Rods (4.6 Grade)": {
+                description: "Hot-Dip Galvanized / 4.6 Grade Anchor Rods (2 meter length).",
+                photo: "images/hardware/anchor-rod.jpg",
                 specs: {
-                    "Pair": "Male + Female",
-                    "Locking": "Snap-in Self-Locking",
-                    "Environment": "UV & Weather Resistant"
+                    "M10 × 2m": "4.6 Grade Anchor Rod M10×2m (w/o certification — Local make)",
+                    "M12 × 2m": "4.6 Grade Anchor Rod M12×2m (w/o certification — Local make)"
                 }
             },
-            "Cable Lug": {
-                description: "Reliable electrical termination ke liye cable lugs.",
-                photo: "images/cables/cable-lug.jpg",
+            "Hex Nuts (HDGI & SS304)": {
+                description: "Hot-Dip Galvanized (4.6 Grade) and Stainless Steel (SS304) Hex Nuts.",
+                photo: "images/hardware/hex-nuts.jpg",
                 specs: {
-                    "Material": "Copper / Aluminum",
-                    "Plating": "Tin / Zinc Plated (as per BOM)",
-                    "Finish": "Burr-Free Smooth Barrel"
+                    "--- HDGI Hex Nuts (4.6 Grade) ---": "",
+                    "HDGI M10": "HDG 4.6 Grade Hex Nut M10",
+                    "HDGI M12": "HDG 4.6 Grade Hex Nut M12",
+                    "--- SS304 Hex Nuts ---": "",
+                    "SS304 M6": "SS304 Hex Nut M6",
+                    "SS304 M8": "SS304 Hex Nut M8",
+                    "SS304 M10": "SS304 Hex Nut M10"
                 }
             },
-            "DC Cable 4 SQMM": {
-                description: "Solar DC string wiring ke liye 4 sq.mm insulated cable.",
-                photo: "images/cables/dc-cable-4sqmm.jpg",
+            "Plate Washers (HDGI, Zn Flake & SS304)": {
+                description: "Structural & Module Mounting Plate Washers across HDGI, Zinc Flake, and SS304 grades.",
+                photo: "images/hardware/plate-washers.jpg",
                 specs: {
-                    "Cross Section": "4 sq.mm",
-                    "Voltage Rating": "Up to 1500V DC",
-                    "Insulation Tolerance": "±0.1 mm"
+                    "--- HDGI Plate Washers (80 Micron, 12mm Hole) ---": "",
+                    "74 × 68 × 4.0 mm": "HDG Plate Washer 74×68×4.0 mm with 12mm Hole (80 micron)",
+                    "45 × 20 × 4.0 mm": "HDG Plate Washer 45×20×4.0 mm with 12mm Hole (80 micron)",
+                    "45 × 28 × 4.0 mm": "HDG Plate Washer 45×28×4.0 mm with 12mm Hole (80 micron)",
+                    "--- Zn Flake Coated Plate Washers (9mm Hole — Dilip Engg) ---": "",
+                    "50 × 16 × 2 mm": "Zn Flake Coated Plate Washer 50×16×2 mm with 9mm Hole — Dilip Engg",
+                    "50 × 32 × 2 mm": "Zn Flake Coated Plate Washer 50×32×2 mm with 9mm Hole — Dilip Engg",
+                    "--- SS304 Plate Washer (9mm Hole) ---": "",
+                    "50 × 32 × 2 mm": "SS304 Plate Washer 50×32×2 mm with 9mm Hole"
                 }
             },
-            "PVC Pipe & Accessories": {
-                description: "Cable routing aur mechanical protection ke liye PVC conduit pipes aur bends/elbows.",
-                photo: "images/cables/pvc-conduit.jpg",
+            "Plain & Nord-Lock Washers": {
+                description: "SS304 Plain Washers, HDGI Plain Washers, and Nord-Lock Wedge-Locking Washers.",
+                photo: "images/hardware/plain-nordlock-washers.jpg",
                 specs: {
-                    "Fire & UV": "FRLS & UV Resistant",
-                    "Wall Thickness Tolerance": "±0.2 mm",
-                    "Length Tolerance": "±10 mm"
+                    "--- SS304 Plain Washers ---": "",
+                    "M8 Standard & Large": "SS304 Plain Washer M8 Standard OD / M8 Large OD",
+                    "M10 Standard & Large": "SS304 Plain Washer M10 Standard OD / M10 Large OD",
+                    "--- HDGI Plain Washers (4.6 Grade) ---": "",
+                    "M10 Large OD": "HDG 4.6 Grade Plain Washer M10 Large OD",
+                    "M12 Large OD": "HDG 4.6 Grade Plain Washer M12 Large OD",
+                    "--- Nord-Lock Washer ---": "",
+                    "M8-NL8": "Nord-Lock Zn Coated Steel Washer M8-NL8 (ID: 8.7mm, OD: 13.5mm, Thick: 2.5mm)"
+                }
+            },
+            "Nylon Fastener & Aluminum POP Rivet": {
+                description: "Nylon wall fasteners for ACDB/DCDB mounting and Aluminum POP rivets.",
+                note: "IMPORTANT QC NOTE (Nylon Fastener M6×60): Screw head diameter strictly accepted between 8.2 mm to 8.4 mm only. Larger head is not usable for ACDB and DCDB.",
+                photo: "images/hardware/nylon-fastener-rivet.jpg",
+                specs: {
+                    "--- Nylon Fastener ---": "",
+                    "Size": "Nylon Fastener M6×60",
+                    "Accepted Screw Head Dia": "8.2 mm to 8.4 mm (Larger head rejected — not usable for ACDB & DCDB)",
+                    "--- POP Rivet ---": "",
+                    "Aluminum POP Rivet": "4.8 × 20 mm"
+                }
+            },
+            "Cable Ties (SS & Nylon)": {
+                description: "Stainless Steel Ball-Lock Ties & UV-Protected Black Nylon Cable Ties (Make: KSS).",
+                photo: "images/hardware/cable-ties.jpg",
+                specs: {
+                    "--- Stainless Steel Cable Tie ---": "",
+                    "SS Ball Lock Tie": "Ball Lock Type SS Cable Tie — 4.6 mm × 300 mm",
+                    "--- Nylon Cable Ties (Make: KSS) ---": "",
+                    "4.8 × 368 mm": "UV Protected Black Nylon Cable Tie 4.8mm × 368mm — KSS (100 Nos = 1 Packet)",
+                    "3.6 × 200 mm": "UV Protected Black Nylon Cable Tie 3.6mm × 200mm — KSS (100 Nos = 1 Packet)"
+                }
+            }
+        },
+
+        "Earthing, Chemicals & Accessories": {
+            "Earthing Chemical & Grouting Material": {
+                description: "Bentonite Earthing Compound and Non-Shrink High-Strength Grouting Material.",
+                photo: "images/chemicals/earthing-grout.jpg",
+                specs: {
+                    "Itorrent BFC Chemical": "Bentonite powder earthing chemical — 25 kg bag",
+                    "UltraTech Grouting Material": "Powergrout NS65 — 40 kg bag (ULTRATECH)"
+                }
+            },
+            "Chemical Anchor Mortar (Make: Fischer)": {
+                description: "Epoxy & Hybrid Injection Mortar Cartridges for Anchor Rod Fixing.",
+                photo: "images/chemicals/fischer-mortar.jpg",
+                specs: {
+                    "Epoxy Mortar": "FIS EP Epoxy Mortar Cartridge — 585 ml (FISCHER)",
+                    "Injection Mortar": "FIS V Plus Injection Mortar Cartridge — 360 ml (FISCHER)"
+                }
+            },
+            "Sealant & Zinc Spray": {
+                description: "Weatherproof Silicone Sealant and Cold Galvanizing Zinc Aerosol Spray.",
+                photo: "images/chemicals/sealant-zinc-spray.jpg",
+                specs: {
+                    "Silirub Silicon Sealant": "Silirub 989 Silicone Sealant Cartridge — White (405 gm)",
+                    "Zinc Spray": "Zincbrite Spray Aerosol Can — 400 ml"
+                }
+            },
+            "FRP / PVC Base for Conventional LA": {
+                description: "Insulating mounting base for SS316 Conventional Lightning Arrester.",
+                photo: "images/accessories/la-pvc-base.jpg",
+                specs: {
+                    "Dimensions": "100 × 100 × 6 mm",
+                    "Application": "For SS316 Conventional LA — 8 mm Dia"
+                }
+            },
+            "Bubble Guard Boxes (Packaging)": {
+                description: "Corrugated Polypropylene Bubble Guard Boxes (Size Numbers 12 to 16).",
+                photo: "images/accessories/bubble-guard.jpg",
+                specs: {
+                    "12 Number": "330 × 270 × 120 mm",
+                    "13 Number": "300 × 370 × 120 mm",
+                    "14 Number": "400 × 270 × 120 mm",
+                    "15 Number": "310 × 440 × 120 mm",
+                    "16 Number": "160 × 300 × 120 mm"
                 }
             }
         }
@@ -723,7 +847,17 @@
         document.getElementById('deviceTitle').innerText = `${cat} — ${sub}`;
         document.getElementById('deviceDescription').innerText = item.description || "No description available.";
 
-        // Populate Specs Table (supports section headers starting with "---")
+        // Optional QC / Warning Note Banner
+        const noteBanner = document.getElementById('deviceNoteBanner');
+        if (item.note && item.note.trim() !== "") {
+            noteBanner.style.display = 'block';
+            noteBanner.innerText = item.note;
+        } else {
+            noteBanner.style.display = 'none';
+            noteBanner.innerText = '';
+        }
+
+        // Populate Specs Table
         const tbody = document.querySelector('#deviceSpecsTable tbody');
         tbody.innerHTML = '';
         const specs = item.specs || {};
@@ -753,7 +887,7 @@
         } else {
             imgEl.style.display = 'none';
             imgEl.removeAttribute('src');
-            expectedPathEl.innerText = "images/modules/<model-name>.jpg.jpeg";
+            expectedPathEl.innerText = "images/<category>/<item>.jpg";
             fallbackEl.style.display = 'block';
         }
     }
