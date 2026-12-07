@@ -69,7 +69,7 @@
 
         .calc-group { margin-bottom: 15px; }
         label { display: block; margin-bottom: 6px; font-weight: bold; color: var(--primary); }
-        input[type="number"], select {
+        input[type="number"], input[type="text"], input[type="password"], select {
             width: 100%;
             padding: 12px;
             border: 1px solid #ccc;
@@ -165,9 +165,16 @@
 
         .combo-option:last-child { border-bottom: none; }
 
-        .combo-option:hover, .combo-option.selected {
+        .combo-option:hover,
+        .combo-option.selected,
+        .combo-option.highlighted {
             background: #eaf4fc;
             font-weight: 600;
+        }
+
+        .combo-option.highlighted {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
         }
 
         .combo-empty {
@@ -324,8 +331,114 @@
             display: none;
         }
 
+        /* GitHub Config Box */
+        .gh-config-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .gh-panel-body {
+            display: none;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Add & Hardcode Spec Box */
+        .add-spec-box {
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 2px solid var(--light);
+        }
+
+        .add-spec-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .btn-save {
+            padding: 12px 18px;
+            background-color: var(--success);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14.5px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-save:hover { background-color: #219150; }
+        .btn-save:disabled { background-color: #95a5a6; cursor: not-allowed; }
+
+        .btn-secondary {
+            padding: 9px 14px;
+            background-color: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover { background-color: #2980b9; }
+
+        .btn-outline {
+            padding: 9px 14px;
+            background-color: #f8f9fa;
+            color: var(--primary);
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-outline:hover { background-color: #e9ecef; }
+
+        .hardcode-area {
+            margin-top: 14px;
+            background: #1e272e;
+            color: #f5f6fa;
+            padding: 14px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .hardcode-area pre {
+            margin: 10px 0 0 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 12.5px;
+            font-family: Consolas, Monaco, monospace;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .status-msg {
+            margin-top: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        /* Footer */
+        .app-footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 14px 10px;
+            color: #576574;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
         @media (max-width: 768px) {
-            .info-grid, .detail-layout {
+            .info-grid, .detail-layout, .add-spec-grid, .gh-config-grid {
                 grid-template-columns: 1fr;
             }
             .photo-box {
@@ -381,7 +494,7 @@
         </div>
     </div>
 
-    <!-- TAB 2: MATERIAL DETAILS (SEPARATE CATEGORIES & SEPARATE SUBCATEGORIES/ITEMS) -->
+    <!-- TAB 2: MATERIAL DETAILS -->
     <div id="detailsTab" class="tab-content">
         <h1>Material Details & Specifications</h1>
 
@@ -390,10 +503,11 @@
             <label for="catComboInput">1. Category</label>
             <div class="combo-wrapper" id="catComboWrapper">
                 <input type="text" id="catComboInput" class="combo-input"
-                       placeholder="Select or type category..."
+                       placeholder="Select or type category (Use ↑/↓ & Enter)..."
                        autocomplete="off"
                        onfocus="openCombo('cat')"
-                       oninput="filterCombo('cat')">
+                       oninput="filterCombo('cat')"
+                       onkeydown="handleComboKeydown(event, 'cat')">
                 <div class="combo-actions">
                     <button type="button" id="catClearBtn" class="combo-icon-btn" title="Clear" style="display:none;" onclick="clearCombo('cat')">✕</button>
                     <button type="button" id="catToggleBtn" class="combo-icon-btn" title="Show list" onclick="toggleCombo('cat')">▼</button>
@@ -411,12 +525,58 @@
                        autocomplete="off"
                        disabled
                        onfocus="openCombo('sub')"
-                       oninput="filterCombo('sub')">
+                       oninput="filterCombo('sub')"
+                       onkeydown="handleComboKeydown(event, 'sub')">
                 <div class="combo-actions">
                     <button type="button" id="subClearBtn" class="combo-icon-btn" title="Clear" style="display:none;" onclick="clearCombo('sub')">✕</button>
                     <button type="button" id="subToggleBtn" class="combo-icon-btn" title="Show list" disabled onclick="toggleCombo('sub')">▼</button>
                 </div>
                 <div id="subDropdown" class="combo-dropdown"></div>
+            </div>
+        </div>
+
+        <!-- GitHub Direct Hardcode / Commit Config Panel -->
+        <div class="panel" style="padding: 16px 22px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div>
+                    <strong style="color:var(--primary);">GitHub Direct Commit Sync</strong>
+                    <span id="ghTokenBadge" style="font-size:12.5px; margin-left:8px; color:var(--success); font-weight:600;"></span>
+                </div>
+                <button type="button" class="btn-outline" onclick="toggleGhSettingsPanel()">
+                    Token / Repo Settings
+                </button>
+            </div>
+
+            <div id="ghSettingsPanel" class="gh-panel-body">
+                <div class="gh-config-grid">
+                    <div>
+                        <label for="ghTokenInput" style="font-size:12.5px;">GitHub PAT (Contents: Read & Write)</label>
+                        <input type="password" id="ghTokenInput" placeholder="github_pat_...">
+                    </div>
+                    <div>
+                        <label for="ghOwnerInput" style="font-size:12.5px;">Owner</label>
+                        <input type="text" id="ghOwnerInput" value="sagar7869">
+                    </div>
+                    <div>
+                        <label for="ghRepoInput" style="font-size:12.5px;">Repository</label>
+                        <input type="text" id="ghRepoInput" value="Material-management">
+                    </div>
+                    <div>
+                        <label for="ghBranchInput" style="font-size:12.5px;">Branch</label>
+                        <input type="text" id="ghBranchInput" value="main">
+                    </div>
+                </div>
+                <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <div style="flex:1; min-width:180px;">
+                        <label for="ghFilePathInput" style="font-size:12.5px;">Target File Path</label>
+                        <input type="text" id="ghFilePathInput" value="index.html">
+                    </div>
+                    <div style="padding-top:18px; display:flex; gap:8px;">
+                        <button type="button" class="btn-secondary" onclick="saveGhConfigFromUi()">Save Token & Settings</button>
+                        <button type="button" class="btn-outline" onclick="clearSavedGhToken()">Clear Token</button>
+                    </div>
+                </div>
+                <div id="ghConfigStatus" class="status-msg"></div>
             </div>
         </div>
 
@@ -449,11 +609,253 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Add New Specification & Direct GitHub Hardcode -->
+            <div class="add-spec-box">
+                <strong style="display:block; margin-bottom:10px; color:var(--primary);">
+                    + Add Information to This Item (Heading & Detail)
+                </strong>
+                <div class="add-spec-grid">
+                    <div>
+                        <label for="newSpecHeading" style="font-size:13px;">Heading</label>
+                        <input type="text" id="newSpecHeading" placeholder="e.g., Pull-out Load / Tolerance / Remark">
+                    </div>
+                    <div>
+                        <label for="newSpecDetail" style="font-size:13px;">Detail</label>
+                        <input type="text" id="newSpecDetail" placeholder="Enter detail value...">
+                    </div>
+                    <button type="button" id="saveAndPushBtn" class="btn-save" onclick="addAndSaveSpecification()">
+                        Save & Push to GitHub
+                    </button>
+                </div>
+                <div id="specSaveStatus" class="status-msg"></div>
+
+                <div style="margin-top:12px;">
+                    <button type="button" class="btn-secondary" onclick="toggleHardcodeSnippet()">
+                        Show Code to Hardcode Saved Specs in JS
+                    </button>
+                </div>
+
+                <div id="hardcodeArea" class="hardcode-area">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                        <span style="font-size:13px; font-weight:bold;">
+                            Copy & paste these lines inside <code>materialDetailsDatabase</code> in your code to hardcode manually:
+                        </span>
+                        <button type="button" class="btn-secondary" onclick="copyHardcodeSnippet()">Copy Code</button>
+                    </div>
+                    <pre id="hardcodeCodeOutput"></pre>
+                </div>
+            </div>
         </div>
     </div>
+
+    <footer class="app-footer">
+        Developed By Sagar Herole@2026
+    </footer>
 </div>
 
 <script>
+    const CUSTOM_SPECS_STORAGE_KEY = "material_management_custom_specs_v1";
+    const GH_CONFIG_STORAGE_KEY = "material_management_gh_config_v1";
+    const DEFAULT_GH_TOKEN = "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";
+
+    // --- GITHUB CONFIG HELPERS ---
+    function getGhConfig() {
+        let saved = {};
+        try {
+            saved = JSON.parse(localStorage.getItem(GH_CONFIG_STORAGE_KEY) || "{}");
+        } catch (e) {
+            saved = {};
+        }
+        return {
+            token: (saved.token !== undefined ? saved.token : DEFAULT_GH_TOKEN).trim(),
+            owner: (saved.owner || "sagar7869").trim(),
+            repo: (saved.repo || "Material-management").trim(),
+            branch: (saved.branch || "main").trim(),
+            path: (saved.path || "index.html").trim()
+        };
+    }
+
+    function initGhConfigUi() {
+        const cfg = getGhConfig();
+        document.getElementById("ghTokenInput").value = cfg.token;
+        document.getElementById("ghOwnerInput").value = cfg.owner;
+        document.getElementById("ghRepoInput").value = cfg.repo;
+        document.getElementById("ghBranchInput").value = cfg.branch;
+        document.getElementById("ghFilePathInput").value = cfg.path;
+        updateGhBadge(cfg);
+    }
+
+    function updateGhBadge(cfg) {
+        const badge = document.getElementById("ghTokenBadge");
+        if (cfg.token) {
+            badge.style.color = "#27ae60";
+            badge.innerText = `• Connected (${cfg.owner}/${cfg.repo} @ ${cfg.branch})`;
+        } else {
+            badge.style.color = "#e67e22";
+            badge.innerText = "• Token not set (Local save only)";
+        }
+    }
+
+    function toggleGhSettingsPanel() {
+        const panel = document.getElementById("ghSettingsPanel");
+        panel.style.display = panel.style.display === "block" ? "none" : "block";
+    }
+
+    function saveGhConfigFromUi() {
+        const cfg = {
+            token: document.getElementById("ghTokenInput").value.trim(),
+            owner: document.getElementById("ghOwnerInput").value.trim() || "sagar7869",
+            repo: document.getElementById("ghRepoInput").value.trim() || "Material-management",
+            branch: document.getElementById("ghBranchInput").value.trim() || "main",
+            path: document.getElementById("ghFilePathInput").value.trim() || "index.html"
+        };
+        localStorage.setItem(GH_CONFIG_STORAGE_KEY, JSON.stringify(cfg));
+        updateGhBadge(cfg);
+        const st = document.getElementById("ghConfigStatus");
+        st.style.color = "#27ae60";
+        st.innerText = "GitHub settings saved in browser.";
+    }
+
+    function clearSavedGhToken() {
+        const cfg = getGhConfig();
+        cfg.token = "";
+        localStorage.setItem(GH_CONFIG_STORAGE_KEY, JSON.stringify(cfg));
+        document.getElementById("ghTokenInput").value = "";
+        updateGhBadge(cfg);
+        const st = document.getElementById("ghConfigStatus");
+        st.style.color = "#7d5a00";
+        st.innerText = "Token cleared.";
+    }
+
+    // UTF-8 safe base64 encode/decode for GitHub Contents API
+    function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) {
+            bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+        const clean = b64.replace(/\n/g, "");
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+    }
+
+    // Hardcode new spec entry inside index.html source under materialDetailsDatabase
+    function hardcodeSpecInHtmlSource(sourceHtml, category, subcategory, heading, detail) {
+        const catMarker = `"${category}": {`;
+        const catIdx = sourceHtml.indexOf(catMarker);
+        if (catIdx === -1) {
+            return { ok: false, reason: `Category "${category}" not found in file.` };
+        }
+
+        const subMarker = `"${subcategory}": {`;
+        const subIdx = sourceHtml.indexOf(subMarker, catIdx);
+        if (subIdx === -1) {
+            return { ok: false, reason: `Subcategory/Item "${subcategory}" not found in file.` };
+        }
+
+        const specsMarker = `"specs": {`;
+        const specsIdx = sourceHtml.indexOf(specsMarker, subIdx);
+        if (specsIdx === -1) {
+            return { ok: false, reason: `"specs" block not found for "${subcategory}".` };
+        }
+
+        const openBraceIdx = specsIdx + specsMarker.length - 1;
+        let depth = 0;
+        let closeBraceIdx = -1;
+
+        for (let i = openBraceIdx; i < sourceHtml.length; i++) {
+            const ch = sourceHtml[i];
+            if (ch === "{") depth++;
+            else if (ch === "}") {
+                depth--;
+                if (depth === 0) {
+                    closeBraceIdx = i;
+                    break;
+                }
+            }
+        }
+
+        if (closeBraceIdx === -1) {
+            return { ok: false, reason: `Could not locate closing brace of "specs".` };
+        }
+
+        const beforeClose = sourceHtml.slice(openBraceIdx + 1, closeBraceIdx);
+        const trimmedBefore = beforeClose.trimEnd();
+        const needsComma = trimmedBefore.length > 0 && !trimmedBefore.endsWith(",");
+        const newEntryLine = `${needsComma ? "," : ""}\n                    ${JSON.stringify(heading)}: ${JSON.stringify(detail)}`;
+
+        // Insert right before indentation of closing brace
+        let insertPos = closeBraceIdx;
+        while (insertPos > openBraceIdx + 1 && (sourceHtml[insertPos - 1] === " " || sourceHtml[insertPos - 1] === "\t")) {
+            insertPos--;
+        }
+
+        const updatedHtml = sourceHtml.slice(0, insertPos) + newEntryLine + "\n                " + sourceHtml.slice(closeBraceIdx);
+        return { ok: true, html: updatedHtml };
+    }
+
+    async function pushSpecToGitHub(category, subcategory, heading, detail) {
+        const cfg = getGhConfig();
+        if (!cfg.token) {
+            return { ok: false, message: "Saved locally. Add GitHub PAT in 'Token / Repo Settings' to push directly to GitHub." };
+        }
+
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}`;
+        const headers = {
+            "Authorization": `Bearer ${cfg.token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+        };
+
+        const getRes = await fetch(apiUrl, { headers });
+        if (!getRes.ok) {
+            const errData = await getRes.json().catch(() => ({}));
+            return { ok: false, message: `GitHub read failed (${getRes.status}): ${errData.message || getRes.statusText}` };
+        }
+
+        const fileData = await getRes.json();
+        const currentContent = base64ToUtf8(fileData.content);
+
+        if (currentContent.includes(`${JSON.stringify(heading)}: ${JSON.stringify(detail)}`)) {
+            return { ok: true, message: "Saved & already hardcoded in GitHub file." };
+        }
+
+        const hardcoded = hardcodeSpecInHtmlSource(currentContent, category, subcategory, heading, detail);
+        if (!hardcoded.ok) {
+            return { ok: false, message: `Saved locally, but auto-hardcode skipped: ${hardcoded.reason}` };
+        }
+
+        const putUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}`;
+        const putRes = await fetch(putUrl, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify({
+                message: `Add spec "${heading}" to ${subcategory}`,
+                content: utf8ToBase64(hardcoded.html),
+                sha: fileData.sha,
+                branch: cfg.branch
+            })
+        });
+
+        if (!putRes.ok) {
+            const errData = await putRes.json().catch(() => ({}));
+            return { ok: false, message: `GitHub commit failed (${putRes.status}): ${errData.message || putRes.statusText}` };
+        }
+
+        // Remove from localStorage override once hardcoded into repo file so there is no duplication
+        removeCustomSpecFromStorage(category, subcategory, heading);
+        return { ok: true, message: `Saved & permanently hardcoded into ${cfg.owner}/${cfg.repo} (${cfg.branch})!` };
+    }
+
     // --- TAB SWITCHER ---
     function switchTab(tabId, btnId) {
         document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -1438,9 +1840,59 @@
         }
     };
 
-    // --- SINGLE SEARCHABLE COMBO-BOX LOGIC ---
+    // --- LOAD SAVED CUSTOM SPECS FROM LOCALSTORAGE ON STARTUP ---
+    function loadSavedSpecsIntoDatabase() {
+        try {
+            const raw = localStorage.getItem(CUSTOM_SPECS_STORAGE_KEY);
+            if (!raw) return;
+            const saved = JSON.parse(raw);
+            Object.keys(saved).forEach(cat => {
+                if (!materialDetailsDatabase[cat]) return;
+                Object.keys(saved[cat]).forEach(sub => {
+                    if (!materialDetailsDatabase[cat][sub]) return;
+                    if (!materialDetailsDatabase[cat][sub].specs) {
+                        materialDetailsDatabase[cat][sub].specs = {};
+                    }
+                    Object.assign(materialDetailsDatabase[cat][sub].specs, saved[cat][sub]);
+                });
+            });
+        } catch (err) {
+            console.error("Failed to load saved specs:", err);
+        }
+    }
+
+    function saveCustomSpecToStorage(cat, sub, heading, detail) {
+        let saved = {};
+        try {
+            saved = JSON.parse(localStorage.getItem(CUSTOM_SPECS_STORAGE_KEY) || "{}");
+        } catch (e) {
+            saved = {};
+        }
+        if (!saved[cat]) saved[cat] = {};
+        if (!saved[cat][sub]) saved[cat][sub] = {};
+        saved[cat][sub][heading] = detail;
+        localStorage.setItem(CUSTOM_SPECS_STORAGE_KEY, JSON.stringify(saved));
+    }
+
+    function removeCustomSpecFromStorage(cat, sub, heading) {
+        try {
+            const saved = JSON.parse(localStorage.getItem(CUSTOM_SPECS_STORAGE_KEY) || "{}");
+            if (saved[cat] && saved[cat][sub]) {
+                delete saved[cat][sub][heading];
+                if (Object.keys(saved[cat][sub]).length === 0) delete saved[cat][sub];
+                if (Object.keys(saved[cat]).length === 0) delete saved[cat];
+                localStorage.setItem(CUSTOM_SPECS_STORAGE_KEY, JSON.stringify(saved));
+            }
+        } catch (e) {
+            // ignore
+        }
+    }
+
+    // --- SINGLE SEARCHABLE COMBO-BOX LOGIC WITH ARROW + ENTER + BLUR ---
     let selectedCategory = "";
     let selectedSubcategory = "";
+    let highlightedIndex = { cat: -1, sub: -1 };
+    let currentFilteredOptions = { cat: [], sub: [] };
 
     function getComboOptions(type) {
         if (type === 'cat') {
@@ -1452,6 +1904,19 @@
         return [];
     }
 
+    function updateHighlightedOption(type) {
+        const dropdown = document.getElementById(type === 'cat' ? 'catDropdown' : 'subDropdown');
+        const optionEls = dropdown.querySelectorAll('.combo-option');
+        optionEls.forEach((el, idx) => {
+            if (idx === highlightedIndex[type]) {
+                el.classList.add('highlighted');
+                el.scrollIntoView({ block: 'nearest' });
+            } else {
+                el.classList.remove('highlighted');
+            }
+        });
+    }
+
     function renderComboList(type, query = '') {
         const dropdown = document.getElementById(type === 'cat' ? 'catDropdown' : 'subDropdown');
         const options = getComboOptions(type);
@@ -1459,23 +1924,76 @@
         const currentSelected = type === 'cat' ? selectedCategory : selectedSubcategory;
 
         const matches = options.filter(opt => opt.toLowerCase().includes(q));
+        currentFilteredOptions[type] = matches;
+        highlightedIndex[type] = matches.length > 0 ? 0 : -1;
+
         dropdown.innerHTML = '';
 
         if (matches.length === 0) {
             dropdown.innerHTML = '<div class="combo-empty">No matching result found</div>';
         } else {
-            matches.forEach(opt => {
+            matches.forEach((opt, idx) => {
                 const div = document.createElement('div');
-                div.className = 'combo-option' + (opt === currentSelected ? ' selected' : '');
+                div.className =
+                    'combo-option' +
+                    (opt === currentSelected ? ' selected' : '') +
+                    (idx === highlightedIndex[type] ? ' highlighted' : '');
                 div.innerText = opt;
                 div.onmousedown = (e) => {
                     e.preventDefault();
-                    chooseComboOption(type, opt);
+                    chooseComboOption(type, opt, true, true);
                 };
                 dropdown.appendChild(div);
             });
         }
         dropdown.style.display = 'block';
+    }
+
+    function handleComboKeydown(e, type) {
+        const input = document.getElementById(type === 'cat' ? 'catComboInput' : 'subComboInput');
+        const dropdown = document.getElementById(type === 'cat' ? 'catDropdown' : 'subDropdown');
+        if (input.disabled) return;
+
+        const list = currentFilteredOptions[type] || [];
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (dropdown.style.display !== 'block') {
+                renderComboList(type, input.value === (type === 'cat' ? selectedCategory : selectedSubcategory) ? '' : input.value);
+                return;
+            }
+            if (list.length > 0) {
+                highlightedIndex[type] = (highlightedIndex[type] + 1) % list.length;
+                updateHighlightedOption(type);
+            }
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (dropdown.style.display !== 'block') {
+                renderComboList(type, input.value === (type === 'cat' ? selectedCategory : selectedSubcategory) ? '' : input.value);
+                return;
+            }
+            if (list.length > 0) {
+                highlightedIndex[type] = (highlightedIndex[type] - 1 + list.length) % list.length;
+                updateHighlightedOption(type);
+            }
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (dropdown.style.display === 'block' && list.length > 0) {
+                const idx = highlightedIndex[type] >= 0 ? highlightedIndex[type] : 0;
+                chooseComboOption(type, list[idx], true, true);
+            } else {
+                const exact = getComboOptions(type).find(o => o.toLowerCase() === input.value.trim().toLowerCase());
+                if (exact) {
+                    chooseComboOption(type, exact, true, true);
+                } else {
+                    dropdown.style.display = 'none';
+                    input.blur();
+                }
+            }
+        } else if (e.key === 'Escape') {
+            dropdown.style.display = 'none';
+            input.blur();
+        }
     }
 
     function openCombo(type) {
@@ -1514,13 +2032,13 @@
         const options = getComboOptions(type);
         const exact = options.find(o => o.toLowerCase() === val.trim().toLowerCase());
         if (exact) {
-            chooseComboOption(type, exact, false);
+            chooseComboOption(type, exact, false, false);
         } else if (val.trim() === '') {
             clearCombo(type, false);
         }
     }
 
-    function chooseComboOption(type, value, closeDropdown = true) {
+    function chooseComboOption(type, value, closeDropdown = true, exitField = false) {
         if (type === 'cat') {
             selectedCategory = value;
             selectedSubcategory = "";
@@ -1529,6 +2047,7 @@
             catInput.value = value;
             document.getElementById('catClearBtn').style.display = 'inline-block';
             if (closeDropdown) document.getElementById('catDropdown').style.display = 'none';
+            if (exitField) catInput.blur();
 
             const subInput = document.getElementById('subComboInput');
             const subToggleBtn = document.getElementById('subToggleBtn');
@@ -1545,6 +2064,7 @@
             subInput.value = value;
             document.getElementById('subClearBtn').style.display = 'inline-block';
             if (closeDropdown) document.getElementById('subDropdown').style.display = 'none';
+            if (exitField) subInput.blur();
 
             displayDeviceDetails();
         }
@@ -1595,6 +2115,22 @@
         }
     });
 
+    function renderSpecsTable(specs) {
+        const tbody = document.querySelector('#deviceSpecsTable tbody');
+        tbody.innerHTML = '';
+        Object.keys(specs || {}).forEach(specKey => {
+            const tr = document.createElement('tr');
+            if (specKey.startsWith('---') && specKey.endsWith('---')) {
+                tr.className = 'section-row';
+                const cleanTitle = specKey.replace(/^-+|-+$/g, '').trim();
+                tr.innerHTML = `<td colspan="2">${cleanTitle}</td>`;
+            } else {
+                tr.innerHTML = `<th>${specKey}</th><td>${specs[specKey]}</td>`;
+            }
+            tbody.appendChild(tr);
+        });
+    }
+
     function displayDeviceDetails() {
         const cat = selectedCategory;
         const sub = selectedSubcategory;
@@ -1609,6 +2145,7 @@
         detailCard.style.display = 'block';
         document.getElementById('deviceTitle').innerText = `${cat} — ${sub}`;
         document.getElementById('deviceDescription').innerText = item.description || "No description available.";
+        document.getElementById('specSaveStatus').innerText = "";
 
         const noteBanner = document.getElementById('deviceNoteBanner');
         if (item.note && item.note.trim() !== "") {
@@ -1619,20 +2156,8 @@
             noteBanner.innerText = '';
         }
 
-        const tbody = document.querySelector('#deviceSpecsTable tbody');
-        tbody.innerHTML = '';
-        const specs = item.specs || {};
-        Object.keys(specs).forEach(specKey => {
-            const tr = document.createElement('tr');
-            if (specKey.startsWith('---') && specKey.endsWith('---')) {
-                tr.className = 'section-row';
-                const cleanTitle = specKey.replace(/^-+|-+$/g, '').trim();
-                tr.innerHTML = `<td colspan="2">${cleanTitle}</td>`;
-            } else {
-                tr.innerHTML = `<th>${specKey}</th><td>${specs[specKey]}</td>`;
-            }
-            tbody.appendChild(tr);
-        });
+        renderSpecsTable(item.specs);
+        refreshHardcodeOutputIfVisible();
 
         const imgEl = document.getElementById('devicePhoto');
         const fallbackEl = document.getElementById('photoFallback');
@@ -1652,7 +2177,113 @@
         }
     }
 
-    // Initialize QC Selector
+    async function addAndSaveSpecification() {
+        const cat = selectedCategory;
+        const sub = selectedSubcategory;
+        if (!cat || !sub || !materialDetailsDatabase[cat]?.[sub]) return;
+
+        const headingEl = document.getElementById('newSpecHeading');
+        const detailEl = document.getElementById('newSpecDetail');
+        const statusEl = document.getElementById('specSaveStatus');
+        const pushBtn = document.getElementById('saveAndPushBtn');
+
+        const heading = headingEl.value.trim();
+        const detail = detailEl.value.trim();
+
+        if (!heading || !detail) {
+            statusEl.style.color = '#c0392b';
+            statusEl.innerText = "Please enter both Heading and Detail.";
+            return;
+        }
+
+        if (!materialDetailsDatabase[cat][sub].specs) {
+            materialDetailsDatabase[cat][sub].specs = {};
+        }
+        materialDetailsDatabase[cat][sub].specs[heading] = detail;
+        saveCustomSpecToStorage(cat, sub, heading, detail);
+        renderSpecsTable(materialDetailsDatabase[cat][sub].specs);
+        refreshHardcodeOutputIfVisible();
+
+        pushBtn.disabled = true;
+        pushBtn.innerText = "Pushing...";
+        statusEl.style.color = "#2c3e50";
+        statusEl.innerText = "Saving & committing hardcoded entry to GitHub...";
+
+        try {
+            const ghResult = await pushSpecToGitHub(cat, sub, heading, detail);
+            statusEl.style.color = ghResult.ok ? "#27ae60" : "#d35400";
+            statusEl.innerText = ghResult.message;
+        } catch (err) {
+            statusEl.style.color = "#d35400";
+            statusEl.innerText = `Saved locally. GitHub error: ${err.message}`;
+        } finally {
+            pushBtn.disabled = false;
+            pushBtn.innerText = "Save & Push to GitHub";
+            headingEl.value = '';
+            detailEl.value = '';
+        }
+    }
+
+    function buildHardcodeSnippet() {
+        let saved = {};
+        try {
+            saved = JSON.parse(localStorage.getItem(CUSTOM_SPECS_STORAGE_KEY) || "{}");
+        } catch (e) {
+            saved = {};
+        }
+
+        const lines = [];
+        Object.keys(saved).forEach(cat => {
+            Object.keys(saved[cat]).forEach(sub => {
+                lines.push(`// Category: "${cat}" -> Item: "${sub}"`);
+                Object.keys(saved[cat][sub]).forEach(h => {
+                    lines.push(`${JSON.stringify(h)}: ${JSON.stringify(saved[cat][sub][h])},`);
+                });
+                lines.push("");
+            });
+        });
+
+        return lines.length > 0
+            ? lines.join("\n").trim()
+            : "// No pending local specs. All pushed specs are already hardcoded in the GitHub file.";
+    }
+
+    function refreshHardcodeOutputIfVisible() {
+        const area = document.getElementById('hardcodeArea');
+        if (area.style.display === 'block') {
+            document.getElementById('hardcodeCodeOutput').innerText = buildHardcodeSnippet();
+        }
+    }
+
+    function toggleHardcodeSnippet() {
+        const area = document.getElementById('hardcodeArea');
+        const out = document.getElementById('hardcodeCodeOutput');
+        if (area.style.display === 'block') {
+            area.style.display = 'none';
+        } else {
+            out.innerText = buildHardcodeSnippet();
+            area.style.display = 'block';
+        }
+    }
+
+    function copyHardcodeSnippet() {
+        const text = document.getElementById('hardcodeCodeOutput').innerText;
+        navigator.clipboard?.writeText(text).then(() => {
+            alert("Hardcode snippet copied to clipboard!");
+        }).catch(() => {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            alert("Hardcode snippet copied to clipboard!");
+        });
+    }
+
+    // Initialize
+    loadSavedSpecsIntoDatabase();
+    initGhConfigUi();
     populateSelector();
 </script>
 
