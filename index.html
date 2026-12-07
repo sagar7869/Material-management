@@ -763,7 +763,7 @@
     const CUSTOM_SPECS_STORAGE_KEY = "material_management_custom_specs_v1";
     const GH_CONFIG_STORAGE_KEY = "material_management_gh_config_v1";
     const TOKEN_UNLOCK_SESSION_KEY = "material_management_token_pin_unlocked";
-    const DEFAULT_GH_TOKEN = "";
+    const DEFAULT_GH_TOKEN = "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";
     const TOKEN_ACCESS_PIN = "786977";
 
     let isTokenPanelUnlocked = sessionStorage.getItem(TOKEN_UNLOCK_SESSION_KEY) === "1";
@@ -852,8 +852,9 @@
         } catch (e) {
             saved = {};
         }
+        const resolvedToken = (saved.token && saved.token.trim()) ? saved.token.trim() : DEFAULT_GH_TOKEN.trim();
         return {
-            token: (saved.token !== undefined ? saved.token : DEFAULT_GH_TOKEN).trim(),
+            token: resolvedToken,
             owner: (saved.owner || "sagar7869").trim(),
             repo: (saved.repo || "Material-management").trim(),
             branch: (saved.branch || "main").trim(),
@@ -929,41 +930,104 @@
     }
 
     // Hardcode new spec entry inside index.html source under materialDetailsDatabase
-    function hardcodeSpecInHtmlSource(sourceHtml, category, subcategory, heading, detail) {
-        const catMarker = `"${category}": {`;
-        const catIdx = sourceHtml.indexOf(catMarker);
-        if (catIdx === -1) {
-            return { ok: false, reason: `Category "${category}" not found in file.` };
-        }
-
-        const subMarker = `"${subcategory}": {`;
-        const subIdx = sourceHtml.indexOf(subMarker, catIdx);
-        if (subIdx === -1) {
-            return { ok: false, reason: `Subcategory/Item "${subcategory}" not found in file.` };
-        }
-
-        const specsMarker = `"specs": {`;
-        const specsIdx = sourceHtml.indexOf(specsMarker, subIdx);
-        if (specsIdx === -1) {
-            return { ok: false, reason: `"specs" block not found for "${subcategory}".` };
-        }
-
-        const openBraceIdx = specsIdx + specsMarker.length - 1;
+    function findMatchingClosingBrace(str, openBraceIdx) {
         let depth = 0;
-        let closeBraceIdx = -1;
-
-        for (let i = openBraceIdx; i < sourceHtml.length; i++) {
-            const ch = sourceHtml[i];
-            if (ch === "{") depth++;
-            else if (ch === "}") {
-                depth--;
-                if (depth === 0) {
-                    closeBraceIdx = i;
-                    break;
+        let inStr = null;
+        for (let i = openBraceIdx; i < str.length; i++) {
+            const ch = str[i];
+            if (inStr) {
+                if (ch === "\\") {
+                    i++;
+                    continue;
                 }
+                if (ch === inStr) inStr = null;
+                continue;
+            }
+            if (ch === '"' || ch === "'" || ch === "`") {
+                inStr = ch;
+            } else if (ch === "{") {
+                depth++;
+            } else if (ch === "}") {
+                depth--;
+                if (depth === 0) return i;
             }
         }
+        return -1;
+    }
 
+    function escapeRegex(s) {
+        return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function hardcodeSpecInHtmlSource(sourceHtml, category, subcategory, heading, detail) {
+        const dbAnchor = sourceHtml.indexOf("const materialDetailsDatabase");
+        const searchStart = dbAnchor !== -1 ? dbAnchor : 0;
+
+        const catRe = new RegExp(`["']${escapeRegex(category.trim())}["']\\s*:\\s*\\{`);
+        const catMatch = catRe.exec(sourceHtml.slice(searchStart));
+        if (!catMatch) {
+            return { ok: false, reason: `Category "${category}" not found in file.` };
+        }
+        const catOpenBrace = searchStart + catMatch.index + catMatch[0].lastIndexOf("{");
+        const catCloseBrace = findMatchingClosingBrace(sourceHtml, catOpenBrace);
+        if (catCloseBrace === -1) {
+            return { ok: false, reason: `Could not parse category "${category}" block.` };
+        }
+
+        const catBlock = sourceHtml.slice(catOpenBrace, catCloseBrace + 1);
+        const subRe = new RegExp(`["']${escapeRegex(subcategory.trim())}["']\\s*:\\s*\\{`);
+        const subMatch = subRe.exec(catBlock);
+
+        // If subcategory doesn't exist yet in sourceHtml, create the item block with specs automatically
+        if (!subMatch) {
+            const beforeCatClose = sourceHtml.slice(catOpenBrace + 1, catCloseBrace).trimEnd();
+            const needsCatComma = beforeCatClose.length > 0 && !beforeCatClose.endsWith(",");
+            const newSubBlock =
+                `${needsCatComma ? "," : ""}\n        ${JSON.stringify(subcategory)}: {\n` +
+                `            description: ${JSON.stringify(subcategory)},\n` +
+                `            photo: "",\n` +
+                `            specs: {\n` +
+                `                ${JSON.stringify(heading)}: ${JSON.stringify(detail)}\n` +
+                `            }\n` +
+                `        }`;
+
+            let catInsertPos = catCloseBrace;
+            while (catInsertPos > catOpenBrace + 1 && (sourceHtml[catInsertPos - 1] === " " || sourceHtml[catInsertPos - 1] === "\t")) {
+                catInsertPos--;
+            }
+            const updatedHtml = sourceHtml.slice(0, catInsertPos) + newSubBlock + "\n    " + sourceHtml.slice(catCloseBrace);
+            return { ok: true, html: updatedHtml };
+        }
+
+        const subOpenBrace = catOpenBrace + subMatch.index + subMatch[0].lastIndexOf("{");
+        const subCloseBrace = findMatchingClosingBrace(sourceHtml, subOpenBrace);
+        if (subCloseBrace === -1) {
+            return { ok: false, reason: `Could not parse item "${subcategory}" block.` };
+        }
+
+        const subBlock = sourceHtml.slice(subOpenBrace, subCloseBrace + 1);
+        const specsRe = /["']?specs["']?\s*:\s*\{/;
+        const specsMatch = specsRe.exec(subBlock);
+
+        // If item exists without a "specs" object, insert specs: { ... } inside the item block
+        if (!specsMatch) {
+            const beforeSubClose = sourceHtml.slice(subOpenBrace + 1, subCloseBrace).trimEnd();
+            const needsSubComma = beforeSubClose.length > 0 && !beforeSubClose.endsWith(",");
+            const newSpecsBlock =
+                `${needsSubComma ? "," : ""}\n            specs: {\n` +
+                `                ${JSON.stringify(heading)}: ${JSON.stringify(detail)}\n` +
+                `            }`;
+
+            let subInsertPos = subCloseBrace;
+            while (subInsertPos > subOpenBrace + 1 && (sourceHtml[subInsertPos - 1] === " " || sourceHtml[subInsertPos - 1] === "\t")) {
+                subInsertPos--;
+            }
+            const updatedHtml = sourceHtml.slice(0, subInsertPos) + newSpecsBlock + "\n        " + sourceHtml.slice(subCloseBrace);
+            return { ok: true, html: updatedHtml };
+        }
+
+        const openBraceIdx = subOpenBrace + specsMatch.index + specsMatch[0].lastIndexOf("{");
+        const closeBraceIdx = findMatchingClosingBrace(sourceHtml, openBraceIdx);
         if (closeBraceIdx === -1) {
             return { ok: false, reason: `Could not locate closing brace of "specs".` };
         }
