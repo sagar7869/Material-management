@@ -61,15 +61,15 @@
         /* Panel */
         .panel {
             background: white;
-            padding: 25px;
+            padding: 22px 25px;
             border-radius: 10px;
             box-shadow: 0 4px 8px rgba(0,0,0,0.08);
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
-        .calc-group { margin-bottom: 15px; position: relative; }
+        .calc-group { margin-bottom: 15px; }
         label { display: block; margin-bottom: 6px; font-weight: bold; color: var(--primary); }
-        input[type="number"], input[type="text"], select {
+        input[type="number"], select {
             width: 100%;
             padding: 12px;
             border: 1px solid #ccc;
@@ -79,43 +79,100 @@
             background: #fff;
         }
 
-        .input-row-gap {
-            margin-top: 8px;
-        }
-
-        .search-suggestions {
-            display: none;
+        /* Single Searchable Dropdown (Combo-box) */
+        .combo-wrapper {
             position: relative;
-            background: #ffffff;
-            border: 1px solid var(--accent);
-            border-radius: 6px;
-            margin-top: 5px;
-            max-height: 220px;
-            overflow-y: auto;
-            box-shadow: 0 6px 14px rgba(0,0,0,0.12);
-            z-index: 20;
+            width: 100%;
         }
 
-        .suggestion-item {
-            padding: 10px 14px;
+        .combo-input {
+            width: 100%;
+            padding: 12px 68px 12px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+            background: #fff;
+            color: var(--primary);
+            transition: border-color 0.2s;
+        }
+
+        .combo-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+        }
+
+        .combo-input:disabled {
+            background: #f1f3f5;
+            color: #868e96;
+            cursor: not-allowed;
+        }
+
+        .combo-actions {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .combo-icon-btn {
+            background: transparent;
+            border: none;
+            color: #6c757d;
             cursor: pointer;
-            font-size: 14px;
-            border-bottom: 1px solid #f0f2f5;
+            padding: 4px 6px;
+            font-size: 13px;
+            border-radius: 4px;
+            line-height: 1;
+        }
+
+        .combo-icon-btn:hover:not(:disabled) {
+            background: #e9ecef;
             color: var(--primary);
         }
 
-        .suggestion-item:last-child {
-            border-bottom: none;
+        .combo-icon-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
         }
 
-        .suggestion-item:hover, .suggestion-item.active {
+        .combo-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            max-height: 240px;
+            overflow-y: auto;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.14);
+            z-index: 50;
+        }
+
+        .combo-option {
+            padding: 11px 14px;
+            cursor: pointer;
+            font-size: 14.5px;
+            border-bottom: 1px solid #f1f3f5;
+            color: var(--primary);
+        }
+
+        .combo-option:last-child { border-bottom: none; }
+
+        .combo-option:hover, .combo-option.selected {
             background: #eaf4fc;
             font-weight: 600;
         }
 
-        .suggestion-empty {
-            padding: 10px 14px;
-            font-size: 13px;
+        .combo-empty {
+            padding: 12px 14px;
+            font-size: 14px;
             color: #7f8c8d;
         }
 
@@ -324,46 +381,46 @@
         </div>
     </div>
 
-    <!-- TAB 2: MATERIAL DETAILS (SEPARATE CATEGORY & SUBCATEGORY / DEVICE / ITEM WITH SEARCH + SELECT) -->
+    <!-- TAB 2: MATERIAL DETAILS (SEPARATE CATEGORIES & SEPARATE SUBCATEGORIES/ITEMS) -->
     <div id="detailsTab" class="tab-content">
         <h1>Material Details & Specifications</h1>
 
-        <!-- Separate Section 1: Category -->
+        <!-- Field 1: Category -->
         <div class="panel">
-            <div class="calc-group" style="margin-bottom: 0;">
-                <label for="categorySearchInput">1. Category (Search & Select)</label>
-                <input type="text" id="categorySearchInput" list="categoryDatalist"
-                       placeholder="Type or search category..."
-                       onfocus="showCategorySuggestions()"
-                       oninput="handleCategoryInput()">
-                <datalist id="categoryDatalist"></datalist>
-                <div id="categorySuggestions" class="search-suggestions"></div>
-
-                <select id="categorySelect" class="input-row-gap" onchange="onCategorySelectChange()">
-                    <option value="">-- All Categories (Select from List) --</option>
-                </select>
+            <label for="catComboInput">1. Category</label>
+            <div class="combo-wrapper" id="catComboWrapper">
+                <input type="text" id="catComboInput" class="combo-input"
+                       placeholder="Select or type category..."
+                       autocomplete="off"
+                       onfocus="openCombo('cat')"
+                       oninput="filterCombo('cat')">
+                <div class="combo-actions">
+                    <button type="button" id="catClearBtn" class="combo-icon-btn" title="Clear" style="display:none;" onclick="clearCombo('cat')">✕</button>
+                    <button type="button" id="catToggleBtn" class="combo-icon-btn" title="Show list" onclick="toggleCombo('cat')">▼</button>
+                </div>
+                <div id="catDropdown" class="combo-dropdown"></div>
             </div>
         </div>
 
-        <!-- Separate Section 2: Subcategory / Device / Item -->
+        <!-- Field 2: Subcategory / Device / Item -->
         <div class="panel">
-            <div class="calc-group" style="margin-bottom: 0;">
-                <label for="subcategorySearchInput">2. Subcategory / Device / Item (Search & Select)</label>
-                <input type="text" id="subcategorySearchInput" list="subcategoryDatalist"
-                       placeholder="Select a category first or type to search..."
+            <label for="subComboInput">2. Subcategory / Device / Item</label>
+            <div class="combo-wrapper" id="subComboWrapper">
+                <input type="text" id="subComboInput" class="combo-input"
+                       placeholder="First select a category..."
+                       autocomplete="off"
                        disabled
-                       onfocus="showSubcategorySuggestions()"
-                       oninput="handleSubcategoryInput()">
-                <datalist id="subcategoryDatalist"></datalist>
-                <div id="subcategorySuggestions" class="search-suggestions"></div>
-
-                <select id="subcategorySelect" class="input-row-gap" onchange="onSubcategorySelectChange()" disabled>
-                    <option value="">-- All Subcategories / Devices / Items --</option>
-                </select>
+                       onfocus="openCombo('sub')"
+                       oninput="filterCombo('sub')">
+                <div class="combo-actions">
+                    <button type="button" id="subClearBtn" class="combo-icon-btn" title="Clear" style="display:none;" onclick="clearCombo('sub')">✕</button>
+                    <button type="button" id="subToggleBtn" class="combo-icon-btn" title="Show list" disabled onclick="toggleCombo('sub')">▼</button>
+                </div>
+                <div id="subDropdown" class="combo-dropdown"></div>
             </div>
         </div>
 
-        <!-- Separate Section 3: Specifications & Photo -->
+        <!-- Specifications & Photo Card -->
         <div id="deviceDetailCard" class="display-card">
             <h3 id="deviceTitle"></h3>
 
@@ -482,7 +539,7 @@
         `;
     }
 
-    // --- COMPLETE MATERIAL DETAILS DATABASE ---
+    // --- SEPARATE CATEGORIES & SEPARATE SUBCATEGORIES/ITEMS DATABASE ---
     const materialDetailsDatabase = {
         "Solar Modules": {
             "Premier Energies — PE-132-610THGB-G12R (610W)": {
@@ -630,440 +687,917 @@
             }
         },
 
-        "Distribution Boxes & Protection (ACDB / DCDB / MCB / SPD)": {
-            "ACDB (AC Distribution Box)": {
-                description: "AC Distribution Boxes for Single-Phase & Three-Phase Solar String Inverters.",
-                photo: "images/electrical/acdb.jpg",
+        "ACDB": {
+            "ACDB 1-3KW (1PH INV-16A) 1-Phase String Inverter": {
+                description: "AC Distribution Box for 1–3 kW 1-Phase String Inverter (16A).",
+                photo: "images/electrical/acdb-1-3kw.jpg",
                 specs: {
-                    "--- Available Models ---": "",
-                    "1–3 kW (1-Phase)": "ACDB 1-3KW (1PH INV-16A) — 1-Phase String Inverter",
-                    "3–5 kW (1-Phase)": "ACDB 3-5KW (1PH INV-32A) — 1-Phase String Inverter",
-                    "5–8 kW (3-Phase)": "ACDB BETA NORMAL 5-8KW (3-PHASE)",
-                    "Above 8 kW": "ACDB BETA NORMAL (MORE THAN 8KW)",
-                    "40A Variant": "ACDB 40A"
+                    "Item Name": "ACDB 1-3KW (1PH INV-16A) 1-Phase String Inverter",
+                    "Capacity": "1–3 kW",
+                    "Phase / Current": "1-Phase String Inverter / 16A"
                 }
             },
-            "DCDB (DC Distribution Box)": {
-                description: "DC Distribution Box for string protection and isolation.",
-                photo: "images/electrical/dcdb.jpg",
+            "ACDB 3-5KW (1PHINV -32A) 1-Phase String Inverter": {
+                description: "AC Distribution Box for 3–5 kW 1-Phase String Inverter (32A).",
+                photo: "images/electrical/acdb-3-5kw.jpg",
                 specs: {
-                    "--- Available Model ---": "",
-                    "1–4 kW DCDB": "DCDB 1-4 KW MCB (1-in / 1-out, 600V)"
+                    "Item Name": "ACDB 3-5KW (1PHINV -32A) 1-Phase String Inverter",
+                    "Capacity": "3–5 kW",
+                    "Phase / Current": "1-Phase String Inverter / 32A"
                 }
             },
-            "MCB (Make: Eaton)": {
-                description: "AC Miniature Circuit Breakers (MCB) — Eaton make.",
-                photo: "images/electrical/mcb-eaton.jpg",
+            "ACDB BETA NORMAL 5-8KW (3-PHASE)": {
+                description: "ACDB Beta Normal for 5–8 kW 3-Phase system.",
+                photo: "images/electrical/acdb-5-8kw.jpg",
                 specs: {
-                    "--- 2-Pole (2P) Ratings ---": "",
-                    "20A / 2P": "AC MCB 20A/2P — EATON",
-                    "32A / 2P": "AC MCB 32A/2P — EATON",
-                    "--- 4-Pole (4P) Ratings ---": "",
-                    "32A / 4P": "AC MCB 32A/4P — EATON",
-                    "40A / 4P": "AC MCB 40A/4P — EATON",
-                    "63A / 4P": "AC MCB 63A/4P — EATON"
+                    "Item Name": "ACDB BETA NORMAL 5-8KW (3-PHASE)",
+                    "Capacity": "5–8 kW",
+                    "Phase": "3-Phase"
                 }
             },
-            "SPD (Make: Phoenix Contact)": {
-                description: "AC & DC Surge Protection Devices (SPD) — Phoenix Contact make.",
-                photo: "images/electrical/spd-phoenix.jpg",
+            "ACDB BETA NORMAL ( MORE THAN 8KW)": {
+                description: "ACDB Beta Normal for systems more than 8 kW.",
+                photo: "images/electrical/acdb-above-8kw.jpg",
                 specs: {
-                    "--- AC SPD ---": "",
-                    "1-Phase AC SPD": "VAL-MS-320/40/1+1-GY (Part No: 1086590) — Phoenix Contact",
-                    "3-Phase AC SPD (Type 2)": "VAL-MS-EE-T2-3+1-320 (Type 2) — Phoenix Contact",
-                    "--- DC SPD ---": "",
-                    "DC SPD (Type 2)": "VAL-MS 600DC-PV/2+0 (Part No: 1156902) — Phoenix Contact"
+                    "Item Name": "ACDB BETA NORMAL ( MORE THAN 8KW)",
+                    "Capacity": "More than 8 kW"
+                }
+            },
+            "ACDB 40A": {
+                description: "ACDB rated at 40A.",
+                photo: "images/electrical/acdb-40a.jpg",
+                specs: {
+                    "Item Name": "ACDB 40A",
+                    "Rating": "40A"
                 }
             }
         },
 
-        "Cables & Connectors": {
-            "DC Cable (4 sq.mm & 2.5 sq.mm)": {
-                description: "Copper & Flexible Copper Solar DC Cables (Red & Black).",
-                photo: "images/cables/dc-cable.jpg",
+        "DCDB": {
+            "DCDB 1-4 KW MCB (1-1, 600V)": {
+                description: "DC Distribution Box for 1–4 kW MCB (1-in / 1-out, 600V).",
+                photo: "images/electrical/dcdb-1-4kw.jpg",
                 specs: {
-                    "--- 4 sq.mm Copper DC Cable ---": "",
-                    "Polycab (Red)": "Cu DC Cable 1C × 4 sqmm — Red (POLYCAB)",
-                    "Polycab (Black)": "Cu DC Cable 1C × 4 sqmm — Black (POLYCAB)",
-                    "Finolex Flexible (Red)": "Cu Flexible DC Cable 1C × 4 sqmm — Red (FINOLEX)",
-                    "Finolex Flexible (Black)": "Cu Flexible DC Cable 1C × 4 sqmm — Black (FINOLEX)",
-                    "--- 2.5 sq.mm Copper DC Cable ---": "",
-                    "RR Kabel (Red)": "Cu DC Cable 1C × 2.5 sqmm — Red (RR KABEL)",
-                    "RR Kabel (Black)": "Cu DC Cable 1C × 2.5 sqmm — Black (RR KABEL)"
-                }
-            },
-            "LA & Earthing Cable (1C × 16 sq.mm)": {
-                description: "16 sq.mm Flexible Aluminum & Copper Yellow/Green Earthing / Lightning Arrester Cables.",
-                photo: "images/cables/la-cable-16sqmm.jpg",
-                specs: {
-                    "--- Aluminum Flexible (1C × 16 sq.mm) ---": "",
-                    "Jainflex": "Al Flexible Earthing Cable 1C × 16 sqmm — Yellow/Green (JAINFLEX)",
-                    "Kanbery": "Al Flexible Earthing Cable 1C × 16 sqmm — Yellow/Green (Kanbery)",
-                    "Flipcab": "Al Flexible Earthing Cable 1C × 16 sqmm — Yellow/Green (FLIPCAB)",
-                    "--- Copper Flexible (1C × 16 sq.mm) ---": "",
-                    "Polycab": "Cu Flexible Earthing Cable 1C × 16 sqmm — Yellow/Green (POLYCAB)"
-                }
-            },
-            "AC Wire (1C × 16 sq.mm)": {
-                description: "16 sq.mm Copper Flexible AC Wires (Red & Black).",
-                photo: "images/cables/ac-wire-16sqmm.jpg",
-                specs: {
-                    "--- Black AC Wire (1C × 16 sq.mm) ---": "",
-                    "KEI": "Cu Flexible AC Wire 1C × 16 sqmm — Black (KEI)",
-                    "Polycab": "Cu Flexible AC Wire 1C × 16 sqmm — Black (POLYCAB)",
-                    "RR Kabel (Black)": "Cu Flexible AC Wire 1C × 16 sqmm — Black (RR KABEL)",
-                    "--- Red AC Wire (1C × 16 sq.mm) ---": "",
-                    "RR Kabel (Red)": "Cu Flexible AC Wire 1C × 16 sqmm — Red (RR KABEL)"
-                }
-            },
-            "Earthing Cable (1C × 4 sq.mm)": {
-                description: "4 sq.mm Copper Flexible Yellow/Green Earthing Cables.",
-                photo: "images/cables/earthing-cable-4sqmm.jpg",
-                specs: {
-                    "--- Approved Makes (1C × 4 sq.mm Yellow/Green) ---": "",
-                    "Rimpluskabel (RPK)": "Cu Flexible Earthing Cable 1C × 4 sqmm — Yellow/Green (RPK)",
-                    "RR Kabel": "Cu Flexible Earthing Cable 1C × 4 sqmm — Yellow/Green (RR KABEL)",
-                    "Flipcab": "Cu Flexible Earthing Cable 1C × 4 sqmm — Yellow/Green (FLIPCAB)",
-                    "Ollvin": "Cu Flexible Earthing Cable 1C × 4 sqmm — Yellow/Green (OLLVIN)"
-                }
-            },
-            "MC4 Connectors (Make: Stäubli)": {
-                description: "Original Stäubli MC4 Male & Female Connectors for 4 sq.mm DC Cable.",
-                photo: "images/cables/mc4-staubli.jpg",
-                specs: {
-                    "Cable Compatibility": "4 sq.mm DC Cable",
-                    "Female Connector": "32.0016P0001-UR — STAUBLI",
-                    "Male Connector": "32.0017P0001-UR — STAUBLI"
+                    "Item Name": "DCDB 1-4 KW MCB (1-1, 600V)",
+                    "Capacity": "1–4 kW",
+                    "Configuration": "1-1 (1-in / 1-out)",
+                    "Voltage Rating": "600V"
                 }
             }
         },
 
-        "Fasteners, Nuts & Washers": {
-            "Anchor Rods (4.6 Grade)": {
-                description: "Hot-Dip Galvanized / 4.6 Grade Anchor Rods (2 meter length).",
-                photo: "images/hardware/anchor-rod.jpg",
+        "MCB": {
+            "AC MCB 20A/2P-EATON": {
+                description: "Eaton AC MCB — 20A, 2-Pole.",
+                photo: "images/electrical/mcb-20a-2p-eaton.jpg",
                 specs: {
-                    "M10 × 2m": "4.6 Grade Anchor Rod M10×2m (w/o certification — Local make)",
-                    "M12 × 2m": "4.6 Grade Anchor Rod M12×2m (w/o certification — Local make)"
+                    "Item Name": "AC MCB 20A/2P-EATON",
+                    "Current Rating": "20A",
+                    "Poles": "2P",
+                    "Make": "EATON"
                 }
             },
-            "Hex Nuts (HDGI & SS304)": {
-                description: "Hot-Dip Galvanized (4.6 Grade) and Stainless Steel (SS304) Hex Nuts.",
-                photo: "images/hardware/hex-nuts.jpg",
+            "AC MCB 32A/4P-EATON": {
+                description: "Eaton AC MCB — 32A, 4-Pole.",
+                photo: "images/electrical/mcb-32a-4p-eaton.jpg",
                 specs: {
-                    "--- HDGI Hex Nuts (4.6 Grade) ---": "",
-                    "HDGI M10": "HDG 4.6 Grade Hex Nut M10",
-                    "HDGI M12": "HDG 4.6 Grade Hex Nut M12",
-                    "--- SS304 Hex Nuts ---": "",
-                    "SS304 M6": "SS304 Hex Nut M6",
-                    "SS304 M8": "SS304 Hex Nut M8",
-                    "SS304 M10": "SS304 Hex Nut M10"
+                    "Item Name": "AC MCB 32A/4P-EATON",
+                    "Current Rating": "32A",
+                    "Poles": "4P",
+                    "Make": "EATON"
                 }
             },
-            "Plate Washers (HDGI, Zn Flake & SS304)": {
-                description: "Structural & Module Mounting Plate Washers across HDGI, Zinc Flake, and SS304 grades.",
-                photo: "images/hardware/plate-washers.jpg",
+            "AC MCB 32A/2P-EATON": {
+                description: "Eaton AC MCB — 32A, 2-Pole.",
+                photo: "images/electrical/mcb-32a-2p-eaton.jpg",
                 specs: {
-                    "--- HDGI Plate Washers (80 Micron, 12mm Hole) ---": "",
-                    "74 × 68 × 4.0 mm": "HDG Plate Washer 74×68×4.0 mm with 12mm Hole (80 micron)",
-                    "45 × 20 × 4.0 mm": "HDG Plate Washer 45×20×4.0 mm with 12mm Hole (80 micron)",
-                    "45 × 28 × 4.0 mm": "HDG Plate Washer 45×28×4.0 mm with 12mm Hole (80 micron)",
-                    "--- Zn Flake Coated Plate Washers (9mm Hole — Dilip Engg) ---": "",
-                    "50 × 16 × 2 mm": "Zn Flake Coated Plate Washer 50×16×2 mm with 9mm Hole — Dilip Engg",
-                    "50 × 32 × 2 mm": "Zn Flake Coated Plate Washer 50×32×2 mm with 9mm Hole — Dilip Engg",
-                    "--- SS304 Plate Washer (9mm Hole) ---": "",
-                    "50 × 32 × 2 mm": "SS304 Plate Washer 50×32×2 mm with 9mm Hole"
+                    "Item Name": "AC MCB 32A/2P-EATON",
+                    "Current Rating": "32A",
+                    "Poles": "2P",
+                    "Make": "EATON"
                 }
             },
-            "Plain & Nord-Lock Washers": {
-                description: "SS304 Plain Washers, HDGI Plain Washers, and Nord-Lock Wedge-Locking Washers.",
-                photo: "images/hardware/plain-nordlock-washers.jpg",
+            "AC MCB 40A/4P-EATON": {
+                description: "Eaton AC MCB — 40A, 4-Pole.",
+                photo: "images/electrical/mcb-40a-4p-eaton.jpg",
                 specs: {
-                    "--- SS304 Plain Washers ---": "",
-                    "M8 Standard & Large": "SS304 Plain Washer M8 Standard OD / M8 Large OD",
-                    "M10 Standard & Large": "SS304 Plain Washer M10 Standard OD / M10 Large OD",
-                    "--- HDGI Plain Washers (4.6 Grade) ---": "",
-                    "M10 Large OD": "HDG 4.6 Grade Plain Washer M10 Large OD",
-                    "M12 Large OD": "HDG 4.6 Grade Plain Washer M12 Large OD",
-                    "--- Nord-Lock Washer ---": "",
-                    "M8-NL8": "Nord-Lock Zn Coated Steel Washer M8-NL8 (ID: 8.7mm, OD: 13.5mm, Thick: 2.5mm)"
+                    "Item Name": "AC MCB 40A/4P-EATON",
+                    "Current Rating": "40A",
+                    "Poles": "4P",
+                    "Make": "EATON"
                 }
             },
-            "Nylon Fastener & Aluminum POP Rivet": {
-                description: "Nylon wall fasteners for ACDB/DCDB mounting and Aluminum POP rivets.",
-                note: "IMPORTANT QC NOTE (Nylon Fastener M6×60): Screw head diameter strictly accepted between 8.2 mm to 8.4 mm only. Larger head is not usable for ACDB and DCDB.",
-                photo: "images/hardware/nylon-fastener-rivet.jpg",
+            "AC MCB 63A/4P-EATON": {
+                description: "Eaton AC MCB — 63A, 4-Pole.",
+                photo: "images/electrical/mcb-63a-4p-eaton.jpg",
                 specs: {
-                    "--- Nylon Fastener ---": "",
-                    "Size": "Nylon Fastener M6×60",
-                    "Accepted Screw Head Dia": "8.2 mm to 8.4 mm (Larger head rejected — not usable for ACDB & DCDB)",
-                    "--- POP Rivet ---": "",
-                    "Aluminum POP Rivet": "4.8 × 20 mm"
-                }
-            },
-            "Cable Ties (SS & Nylon)": {
-                description: "Stainless Steel Ball-Lock Ties & UV-Protected Black Nylon Cable Ties (Make: KSS).",
-                photo: "images/hardware/cable-ties.jpg",
-                specs: {
-                    "--- Stainless Steel Cable Tie ---": "",
-                    "SS Ball Lock Tie": "Ball Lock Type SS Cable Tie — 4.6 mm × 300 mm",
-                    "--- Nylon Cable Ties (Make: KSS) ---": "",
-                    "4.8 × 368 mm": "UV Protected Black Nylon Cable Tie 4.8mm × 368mm — KSS (100 Nos = 1 Packet)",
-                    "3.6 × 200 mm": "UV Protected Black Nylon Cable Tie 3.6mm × 200mm — KSS (100 Nos = 1 Packet)"
+                    "Item Name": "AC MCB 63A/4P-EATON",
+                    "Current Rating": "63A",
+                    "Poles": "4P",
+                    "Make": "EATON"
                 }
             }
         },
 
-        "Earthing, Chemicals & Accessories": {
-            "Earthing Chemical & Grouting Material": {
-                description: "Bentonite Earthing Compound and Non-Shrink High-Strength Grouting Material.",
-                photo: "images/chemicals/earthing-grout.jpg",
+        "SPD": {
+            "AC SPD Phoenix VAL-MS-320/40/1+1-GY(1086590)-Phoenix Contact": {
+                description: "Phoenix Contact 1-Phase AC SPD VAL-MS-320/40/1+1-GY (1086590).",
+                photo: "images/electrical/spd-val-ms-320-40-1p1.jpg",
                 specs: {
-                    "Itorrent BFC Chemical": "Bentonite powder earthing chemical — 25 kg bag",
-                    "UltraTech Grouting Material": "Powergrout NS65 — 40 kg bag (ULTRATECH)"
+                    "Item Name": "AC SPD Phoenix VAL-MS-320/40/1+1-GY(1086590)-Phoenix Contact",
+                    "Model / Part No.": "VAL-MS-320/40/1+1-GY (1086590)",
+                    "Make": "Phoenix Contact"
                 }
             },
-            "Chemical Anchor Mortar (Make: Fischer)": {
-                description: "Epoxy & Hybrid Injection Mortar Cartridges for Anchor Rod Fixing.",
-                photo: "images/chemicals/fischer-mortar.jpg",
+            "AC SPD Type 2 Three Phase(VAL-MS-EE-T2-3+1-320-Type 2)-Phoenix Contact": {
+                description: "Phoenix Contact Type 2 Three-Phase AC SPD (VAL-MS-EE-T2-3+1-320).",
+                photo: "images/electrical/spd-val-ms-ee-t2-3p1-320.jpg",
                 specs: {
-                    "Epoxy Mortar": "FIS EP Epoxy Mortar Cartridge — 585 ml (FISCHER)",
-                    "Injection Mortar": "FIS V Plus Injection Mortar Cartridge — 360 ml (FISCHER)"
+                    "Item Name": "AC SPD Type 2 Three Phase(VAL-MS-EE-T2-3+1-320-Type 2)-Phoenix Contact",
+                    "Type": "Type 2 (Three Phase)",
+                    "Model": "VAL-MS-EE-T2-3+1-320",
+                    "Make": "Phoenix Contact"
                 }
             },
-            "Sealant & Zinc Spray": {
-                description: "Weatherproof Silicone Sealant and Cold Galvanizing Zinc Aerosol Spray.",
-                photo: "images/chemicals/sealant-zinc-spray.jpg",
+            "DC SPD Type 2 Phoenix VAL MS 600DC-PV/2+0(1156902)-Phoenix Contact": {
+                description: "Phoenix Contact Type 2 DC SPD VAL MS 600DC-PV/2+0 (1156902).",
+                photo: "images/electrical/spd-val-ms-600dc-pv.jpg",
                 specs: {
-                    "Silirub Silicon Sealant": "Silirub 989 Silicone Sealant Cartridge — White (405 gm)",
-                    "Zinc Spray": "Zincbrite Spray Aerosol Can — 400 ml"
+                    "Item Name": "DC SPD Type 2 Phoenix VAL MS 600DC-PV/2+0(1156902)-Phoenix Contact",
+                    "Type": "Type 2 (DC)",
+                    "Model / Part No.": "VAL MS 600DC-PV/2+0 (1156902)",
+                    "Make": "Phoenix Contact"
+                }
+            }
+        },
+
+        "DC Cable": {
+            "Cu DC Cable 1C x 4 sqmm - Red-POLYCAB": {
+                description: "Polycab Cu DC Cable 1C × 4 sq.mm — Red.",
+                photo: "images/cables/dc-4sqmm-red-polycab.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Conductor / Type": "Cu DC Cable",
+                    "Color": "Red",
+                    "Make": "POLYCAB"
                 }
             },
-            "FRP / PVC Base for Conventional LA": {
-                description: "Insulating mounting base for SS316 Conventional Lightning Arrester.",
-                photo: "images/accessories/la-pvc-base.jpg",
+            "Cu DC Cable 1C x 4 sqmm - Black-POLYCAB": {
+                description: "Polycab Cu DC Cable 1C × 4 sq.mm — Black.",
+                photo: "images/cables/dc-4sqmm-black-polycab.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Conductor / Type": "Cu DC Cable",
+                    "Color": "Black",
+                    "Make": "POLYCAB"
+                }
+            },
+            "Cu DC Cable 1C x 2.5 sqmm - Black-RR KABEL": {
+                description: "RR Kabel Cu DC Cable 1C × 2.5 sq.mm — Black.",
+                photo: "images/cables/dc-2.5sqmm-black-rrkabel.jpg",
+                specs: {
+                    "Size": "1C × 2.5 sqmm",
+                    "Conductor / Type": "Cu DC Cable",
+                    "Color": "Black",
+                    "Make": "RR KABEL"
+                }
+            },
+            "Cu DC Cable 1C x 2.5 sqmm - Red-RR KABEL": {
+                description: "RR Kabel Cu DC Cable 1C × 2.5 sq.mm — Red.",
+                photo: "images/cables/dc-2.5sqmm-red-rrkabel.jpg",
+                specs: {
+                    "Size": "1C × 2.5 sqmm",
+                    "Conductor / Type": "Cu DC Cable",
+                    "Color": "Red",
+                    "Make": "RR KABEL"
+                }
+            },
+            "Cu Flexible DC Cable 1C x 4 sqmm - Red-FINOLEX": {
+                description: "Finolex Cu Flexible DC Cable 1C × 4 sq.mm — Red.",
+                photo: "images/cables/dc-flex-4sqmm-red-finolex.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Conductor / Type": "Cu Flexible DC Cable",
+                    "Color": "Red",
+                    "Make": "FINOLEX"
+                }
+            },
+            "Cu Flexible DC Cable 1C x 4 sqmm - Black-FINOLEX": {
+                description: "Finolex Cu Flexible DC Cable 1C × 4 sq.mm — Black.",
+                photo: "images/cables/dc-flex-4sqmm-black-finolex.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Conductor / Type": "Cu Flexible DC Cable",
+                    "Color": "Black",
+                    "Make": "FINOLEX"
+                }
+            }
+        },
+
+        "LA Cable": {
+            "Al Flexible Earthing Cable 1C x 16 sqmm - Yellow / Green-JAINFLEX": {
+                description: "Jainflex Al Flexible Earthing Cable 1C × 16 sq.mm — Yellow / Green.",
+                photo: "images/cables/la-16sqmm-al-jainflex.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Al Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "JAINFLEX"
+                }
+            },
+            "Al Flexible Earthing Cable 1C x 16 sqmm - Yellow / Green-Kanbery": {
+                description: "Kanbery Al Flexible Earthing Cable 1C × 16 sq.mm — Yellow / Green.",
+                photo: "images/cables/la-16sqmm-al-kanbery.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Al Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "Kanbery"
+                }
+            },
+            "Cu Flexible Earthing Cable 1C x 16 sqmm - Yellow / Green-Polycab-POLYCAB": {
+                description: "Polycab Cu Flexible Earthing Cable 1C × 16 sq.mm — Yellow / Green.",
+                photo: "images/cables/la-16sqmm-cu-polycab.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Cu Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "POLYCAB"
+                }
+            },
+            "Al Flexible Earthing Cable 1C x 16 sqmm - Yellow / Green-FLIPCAB": {
+                description: "Flipcab Al Flexible Earthing Cable 1C × 16 sq.mm — Yellow / Green.",
+                photo: "images/cables/la-16sqmm-al-flipcab.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Al Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "FLIPCAB"
+                }
+            }
+        },
+
+        "AC Wire": {
+            "Cu Flexible AC Wire 1C x 16 sqmm - Black-KEI": {
+                description: "KEI Cu Flexible AC Wire 1C × 16 sq.mm — Black.",
+                photo: "images/cables/ac-16sqmm-black-kei.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Cu Flexible AC Wire",
+                    "Color": "Black",
+                    "Make": "KEI"
+                }
+            },
+            "Cu Flexible AC Wire 1C x 16 sqmm - Black-POLYCAB": {
+                description: "Polycab Cu Flexible AC Wire 1C × 16 sq.mm — Black.",
+                photo: "images/cables/ac-16sqmm-black-polycab.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Cu Flexible AC Wire",
+                    "Color": "Black",
+                    "Make": "POLYCAB"
+                }
+            },
+            "Cu Flexible AC Wire 1C x 16 sqmm - Red-RR KABEL": {
+                description: "RR Kabel Cu Flexible AC Wire 1C × 16 sq.mm — Red.",
+                photo: "images/cables/ac-16sqmm-red-rrkabel.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Cu Flexible AC Wire",
+                    "Color": "Red",
+                    "Make": "RR KABEL"
+                }
+            },
+            "Cu Flexible AC Wire 1C x 16 sqmm - Black-RR KABEL": {
+                description: "RR Kabel Cu Flexible AC Wire 1C × 16 sq.mm — Black.",
+                photo: "images/cables/ac-16sqmm-black-rrkabel.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Cu Flexible AC Wire",
+                    "Color": "Black",
+                    "Make": "RR KABEL"
+                }
+            }
+        },
+
+        "Earthing Cable": {
+            "Cu Flexible Earthing Cable 1C x 4 sqmm - Yellow / Green-RIMPLUSKABEL(RPK)": {
+                description: "Rimpluskabel (RPK) Cu Flexible Earthing Cable 1C × 4 sq.mm — Yellow / Green.",
+                photo: "images/cables/earthing-4sqmm-rpk.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Type": "Cu Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "RIMPLUSKABEL (RPK)"
+                }
+            },
+            "Cu Flexible Earthing Cable 1C x 4 sqmm - Yellow / Green-RR KABEL": {
+                description: "RR Kabel Cu Flexible Earthing Cable 1C × 4 sq.mm — Yellow / Green.",
+                photo: "images/cables/earthing-4sqmm-rrkabel.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Type": "Cu Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "RR KABEL"
+                }
+            },
+            "Cu Flexible Earthing Cable 1C x 4 sqmm - Yellow / Green-FLIPCAB": {
+                description: "Flipcab Cu Flexible Earthing Cable 1C × 4 sq.mm — Yellow / Green.",
+                photo: "images/cables/earthing-4sqmm-flipcab.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Type": "Cu Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "FLIPCAB"
+                }
+            },
+            "Cu Flexible Earthing Cable 1C x 4 sqmm - Yellow / Green-OLLVIN": {
+                description: "Ollvin Cu Flexible Earthing Cable 1C × 4 sq.mm — Yellow / Green.",
+                photo: "images/cables/earthing-4sqmm-ollvin.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Type": "Cu Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "OLLVIN"
+                }
+            }
+        },
+
+        "MC4 Connectors": {
+            "MC4 Connector for 4 sqmm DC Cable - FEMALE - 32.0016P0001-UR-STAUBLI": {
+                description: "Stäubli MC4 Female Connector for 4 sq.mm DC Cable.",
+                photo: "images/cables/mc4-female-32.0016P0001-UR-staubli.jpg",
+                specs: {
+                    "Gender": "FEMALE",
+                    "Cable Size": "4 sqmm DC Cable",
+                    "Part No.": "32.0016P0001-UR",
+                    "Make": "STAUBLI"
+                }
+            },
+            "MC4 Connector for 4 sqmm DC Cable - MALE - 32.0017P0001-UR-STAUBLI": {
+                description: "Stäubli MC4 Male Connector for 4 sq.mm DC Cable.",
+                photo: "images/cables/mc4-male-32.0017P0001-UR-staubli.jpg",
+                specs: {
+                    "Gender": "MALE",
+                    "Cable Size": "4 sqmm DC Cable",
+                    "Part No.": "32.0017P0001-UR",
+                    "Make": "STAUBLI"
+                }
+            }
+        },
+
+        "Anchor Rod": {
+            "4.6 Grade Anchor Rod M12x2m - w/o certification-Local make": {
+                description: "4.6 Grade Anchor Rod M12 × 2m (without certification — Local make).",
+                photo: "images/hardware/anchor-rod-m12x2m.jpg",
+                specs: {
+                    "Size": "M12 × 2m",
+                    "Grade": "4.6 Grade",
+                    "Certification": "w/o certification",
+                    "Make": "Local make"
+                }
+            },
+            "4.6 Grade Anchor Rod M10x2m - w/o certification-Local make": {
+                description: "4.6 Grade Anchor Rod M10 × 2m (without certification — Local make).",
+                photo: "images/hardware/anchor-rod-m10x2m.jpg",
+                specs: {
+                    "Size": "M10 × 2m",
+                    "Grade": "4.6 Grade",
+                    "Certification": "w/o certification",
+                    "Make": "Local make"
+                }
+            }
+        },
+
+        "HDGI Nut": {
+            "HDG 4.6 Grade Hex Nut M10": {
+                description: "HDG 4.6 Grade Hex Nut M10.",
+                photo: "images/hardware/hdgi-nut-m10.jpg",
+                specs: {
+                    "Size": "M10",
+                    "Type": "Hex Nut",
+                    "Finish / Grade": "HDG 4.6 Grade"
+                }
+            },
+            "HDG 4.6 Grade Hex Nut M12": {
+                description: "HDG 4.6 Grade Hex Nut M12.",
+                photo: "images/hardware/hdgi-nut-m12.jpg",
+                specs: {
+                    "Size": "M12",
+                    "Type": "Hex Nut",
+                    "Finish / Grade": "HDG 4.6 Grade"
+                }
+            }
+        },
+
+        "SS Nut": {
+            "SS304 Hex Nut M6": {
+                description: "SS304 Hex Nut M6.",
+                photo: "images/hardware/ss304-nut-m6.jpg",
+                specs: {
+                    "Size": "M6",
+                    "Type": "Hex Nut",
+                    "Material": "SS304"
+                }
+            },
+            "SS304 Hex Nut M8": {
+                description: "SS304 Hex Nut M8.",
+                photo: "images/hardware/ss304-nut-m8.jpg",
+                specs: {
+                    "Size": "M8",
+                    "Type": "Hex Nut",
+                    "Material": "SS304"
+                }
+            },
+            "SS304 Hex Nut M10": {
+                description: "SS304 Hex Nut M10.",
+                photo: "images/hardware/ss304-nut-m10.jpg",
+                specs: {
+                    "Size": "M10",
+                    "Type": "Hex Nut",
+                    "Material": "SS304"
+                }
+            }
+        },
+
+        "HDGI Plate Washer": {
+            "HDG Plate Washer 74x68x4.0 mm with 12mm Hole (80 micron)": {
+                description: "HDG Plate Washer 74 × 68 × 4.0 mm with 12mm Hole (80 micron).",
+                photo: "images/hardware/hdgi-plate-washer-74x68x4.jpg",
+                specs: {
+                    "Dimensions": "74 × 68 × 4.0 mm",
+                    "Hole Size": "12mm Hole",
+                    "Coating": "HDG (80 micron)"
+                }
+            },
+            "HDG Plate Washer 45x20x4.0 mm with 12mm Hole (80 micron)": {
+                description: "HDG Plate Washer 45 × 20 × 4.0 mm with 12mm Hole (80 micron).",
+                photo: "images/hardware/hdgi-plate-washer-45x20x4.jpg",
+                specs: {
+                    "Dimensions": "45 × 20 × 4.0 mm",
+                    "Hole Size": "12mm Hole",
+                    "Coating": "HDG (80 micron)"
+                }
+            },
+            "HDG Plate Washer 45x28x4.0 mm with 12mm Hole (80 micron)": {
+                description: "HDG Plate Washer 45 × 28 × 4.0 mm with 12mm Hole (80 micron).",
+                photo: "images/hardware/hdgi-plate-washer-45x28x4.jpg",
+                specs: {
+                    "Dimensions": "45 × 28 × 4.0 mm",
+                    "Hole Size": "12mm Hole",
+                    "Coating": "HDG (80 micron)"
+                }
+            }
+        },
+
+        "Zn Flake Plate Washer": {
+            "Zn Flake Coated Plate Washer 50x16x2 mm with 9mm Hole-Dilip Engg": {
+                description: "Dilip Engg Zn Flake Coated Plate Washer 50 × 16 × 2 mm with 9mm Hole.",
+                photo: "images/hardware/zn-flake-washer-50x16x2-dilip.jpg",
+                specs: {
+                    "Dimensions": "50 × 16 × 2 mm",
+                    "Hole Size": "9mm Hole",
+                    "Coating": "Zn Flake Coated",
+                    "Make": "Dilip Engg"
+                }
+            },
+            "Zn Flake Coated Plate Washer 50x32x2 mm with 9mm Hole-Dilip Engg": {
+                description: "Dilip Engg Zn Flake Coated Plate Washer 50 × 32 × 2 mm with 9mm Hole.",
+                photo: "images/hardware/zn-flake-washer-50x32x2-dilip.jpg",
+                specs: {
+                    "Dimensions": "50 × 32 × 2 mm",
+                    "Hole Size": "9mm Hole",
+                    "Coating": "Zn Flake Coated",
+                    "Make": "Dilip Engg"
+                }
+            }
+        },
+
+        "SS Plate Washer": {
+            "SS304 Plate Washer 50x32x2 mm with 9mm Hole": {
+                description: "SS304 Plate Washer 50 × 32 × 2 mm with 9mm Hole.",
+                photo: "images/hardware/ss304-plate-washer-50x32x2.jpg",
+                specs: {
+                    "Dimensions": "50 × 32 × 2 mm",
+                    "Hole Size": "9mm Hole",
+                    "Material": "SS304"
+                }
+            }
+        },
+
+        "SS Plain Washer": {
+            "SS304 Plain Washer M8 Standard OD": {
+                description: "SS304 Plain Washer M8 — Standard OD.",
+                photo: "images/hardware/ss304-plain-washer-m8-std.jpg",
+                specs: {
+                    "Size": "M8",
+                    "OD Type": "Standard OD",
+                    "Material": "SS304"
+                }
+            },
+            "SS304 Plain Washer M8 Large OD": {
+                description: "SS304 Plain Washer M8 — Large OD.",
+                photo: "images/hardware/ss304-plain-washer-m8-large.jpg",
+                specs: {
+                    "Size": "M8",
+                    "OD Type": "Large OD",
+                    "Material": "SS304"
+                }
+            },
+            "SS304 Plain Washer M10 Large OD": {
+                description: "SS304 Plain Washer M10 — Large OD.",
+                photo: "images/hardware/ss304-plain-washer-m10-large.jpg",
+                specs: {
+                    "Size": "M10",
+                    "OD Type": "Large OD",
+                    "Material": "SS304"
+                }
+            },
+            "SS304 Plain Washer M10 Standard OD": {
+                description: "SS304 Plain Washer M10 — Standard OD.",
+                photo: "images/hardware/ss304-plain-washer-m10-std.jpg",
+                specs: {
+                    "Size": "M10",
+                    "OD Type": "Standard OD",
+                    "Material": "SS304"
+                }
+            }
+        },
+
+        "HDGI Plain Washer": {
+            "HDG 4.6 Grade Plain Washer M10 Large OD": {
+                description: "HDG 4.6 Grade Plain Washer M10 — Large OD.",
+                photo: "images/hardware/hdgi-plain-washer-m10-large.jpg",
+                specs: {
+                    "Size": "M10",
+                    "OD Type": "Large OD",
+                    "Finish / Grade": "HDG 4.6 Grade"
+                }
+            },
+            "HDG 4.6 Grade Plain Washer M12 Large OD": {
+                description: "HDG 4.6 Grade Plain Washer M12 — Large OD.",
+                photo: "images/hardware/hdgi-plain-washer-m12-large.jpg",
+                specs: {
+                    "Size": "M12",
+                    "OD Type": "Large OD",
+                    "Finish / Grade": "HDG 4.6 Grade"
+                }
+            }
+        },
+
+        "Nord-Lock Washer": {
+            "Nord-Lock Zn Coated Steel Washer M8-NL8 (ID 8.7, OD 13.5, Thick 2.5mm)": {
+                description: "Nord-Lock Zn Coated Steel Washer M8-NL8.",
+                photo: "images/hardware/nordlock-washer-m8-nl8.jpg",
+                specs: {
+                    "Model / Size": "M8-NL8",
+                    "Inner Diameter (ID)": "8.7 mm",
+                    "Outer Diameter (OD)": "13.5 mm",
+                    "Thickness": "2.5 mm",
+                    "Coating / Make": "Zn Coated Steel — Nord-Lock"
+                }
+            }
+        },
+
+        "Nylon Fastener": {
+            "Nylon Fastener M6x60": {
+                description: "Nylon Fastener M6 × 60.",
+                note: "Acceptance rule: Screw head diameter between 8.2 mm to 8.4 mm only; larger head is not usable for ACDB and DCDB.",
+                photo: "images/hardware/nylon-fastener-m6x60.jpg",
+                specs: {
+                    "Size": "M6 × 60",
+                    "Accepted Screw Head Dia": "8.2 mm to 8.4 mm",
+                    "Rejection / Usage Note": "Larger screw head not usable for ACDB and DCDB"
+                }
+            }
+        },
+
+        "Aluminum POP Rivet": {
+            "Aluminum POP Rivet 4.8x20mm": {
+                description: "Aluminum POP Rivet 4.8 × 20 mm.",
+                photo: "images/hardware/alu-pop-rivet-4.8x20.jpg",
+                specs: {
+                    "Material": "Aluminum",
+                    "Size": "4.8 × 20 mm"
+                }
+            }
+        },
+
+        "Cable Ties": {
+            "Ball Lock Type SS Cable Tie - 4.6 mm x 300 mm": {
+                description: "Ball Lock Type Stainless Steel Cable Tie — 4.6 mm × 300 mm.",
+                photo: "images/hardware/ss-cable-tie-4.6x300.jpg",
+                specs: {
+                    "Type": "Ball Lock Type SS Cable Tie",
+                    "Dimensions": "4.6 mm × 300 mm"
+                }
+            },
+            "UV Protected Black Nylon Cable Tie 4.8mm x 368mm - KSS (100 Nos = 1 Packet)": {
+                description: "KSS UV Protected Black Nylon Cable Tie 4.8mm × 368mm (100 Nos = 1 Packet).",
+                photo: "images/hardware/nylon-tie-4.8x368-kss.jpg",
+                specs: {
+                    "Dimensions": "4.8 mm × 368 mm",
+                    "Material / Color": "UV Protected Black Nylon",
+                    "Pack Size": "100 Nos = 1 Packet",
+                    "Make": "KSS"
+                }
+            },
+            "UV Protected Black Nylon Cable Tie 3.6mm x 200mm - KSS (100 Nos = 1 Packet)": {
+                description: "KSS UV Protected Black Nylon Cable Tie 3.6mm × 200mm (100 Nos = 1 Packet).",
+                photo: "images/hardware/nylon-tie-3.6x200-kss.jpg",
+                specs: {
+                    "Dimensions": "3.6 mm × 200 mm",
+                    "Material / Color": "UV Protected Black Nylon",
+                    "Pack Size": "100 Nos = 1 Packet",
+                    "Make": "KSS"
+                }
+            }
+        },
+
+        "Earthing Chemical": {
+            "Itorrent BFC Chemical - Bentonite powder earthing chemical - 25 kg bag": {
+                description: "Itorrent BFC Bentonite powder earthing chemical — 25 kg bag.",
+                photo: "images/chemicals/itorrent-bfc-25kg.jpg",
+                specs: {
+                    "Product": "Itorrent BFC Chemical",
+                    "Type": "Bentonite powder earthing chemical",
+                    "Pack Weight": "25 kg bag"
+                }
+            }
+        },
+
+        "Grouting Material": {
+            "UltraTech Grouting Material - Powergrout NS65 - 40 kg bag": {
+                description: "UltraTech Powergrout NS65 Grouting Material — 40 kg bag.",
+                photo: "images/chemicals/ultratech-powergrout-ns65-40kg.jpg",
+                specs: {
+                    "Product": "Powergrout NS65",
+                    "Make": "UltraTech",
+                    "Pack Weight": "40 kg bag"
+                }
+            }
+        },
+
+        "Chemical Anchor Mortar": {
+            "FIS EP Epoxy Mortar Cartridge 585 ML-FISCHER": {
+                description: "Fischer FIS EP Epoxy Mortar Cartridge — 585 ml.",
+                photo: "images/chemicals/fischer-fis-ep-585ml.jpg",
+                specs: {
+                    "Model": "FIS EP Epoxy Mortar Cartridge",
+                    "Volume": "585 ml",
+                    "Make": "FISCHER"
+                }
+            },
+            "FIS V Plus Injection Mortar Cartridge 360 ML-FISCHER": {
+                description: "Fischer FIS V Plus Injection Mortar Cartridge — 360 ml.",
+                photo: "images/chemicals/fischer-fis-v-plus-360ml.jpg",
+                specs: {
+                    "Model": "FIS V Plus Injection Mortar Cartridge",
+                    "Volume": "360 ml",
+                    "Make": "FISCHER"
+                }
+            }
+        },
+
+        "Silicone Sealant": {
+            "Silirub 989 Silicone Sealant Cartridge - White - 405 gm": {
+                description: "Silirub 989 Silicone Sealant Cartridge — White, 405 gm.",
+                photo: "images/chemicals/silirub-989-white-405gm.jpg",
+                specs: {
+                    "Product": "Silirub 989 Silicone Sealant Cartridge",
+                    "Color": "White",
+                    "Weight": "405 gm"
+                }
+            }
+        },
+
+        "Zinc Spray": {
+            "Zincbrite Spray Aerosol Can - 400 ml": {
+                description: "Zincbrite Spray Aerosol Can — 400 ml.",
+                photo: "images/chemicals/zincbrite-spray-400ml.jpg",
+                specs: {
+                    "Product": "Zincbrite Spray Aerosol Can",
+                    "Volume": "400 ml"
+                }
+            }
+        },
+
+        "FRP / PVC Base": {
+            "PVC Base 100x100X6 mm for SS316 Conventional LA - 8mm Dia": {
+                description: "PVC Base 100 × 100 × 6 mm for SS316 Conventional LA (8mm Dia).",
+                photo: "images/accessories/pvc-base-100x100x6-la.jpg",
                 specs: {
                     "Dimensions": "100 × 100 × 6 mm",
-                    "Application": "For SS316 Conventional LA — 8 mm Dia"
+                    "Application": "SS316 Conventional LA",
+                    "Diameter": "8mm Dia"
+                }
+            }
+        },
+
+        "Bubble Guard": {
+            "12 number - 330X270X120": {
+                description: "Bubble Guard Box — 12 Number (330 × 270 × 120).",
+                photo: "images/accessories/bubble-guard-12.jpg",
+                specs: {
+                    "Number": "12",
+                    "Dimensions": "330 × 270 × 120"
                 }
             },
-            "Bubble Guard Boxes (Packaging)": {
-                description: "Corrugated Polypropylene Bubble Guard Boxes (Size Numbers 12 to 16).",
-                photo: "images/accessories/bubble-guard.jpg",
+            "13 number - 300X370X120": {
+                description: "Bubble Guard Box — 13 Number (300 × 370 × 120).",
+                photo: "images/accessories/bubble-guard-13.jpg",
                 specs: {
-                    "12 Number": "330 × 270 × 120 mm",
-                    "13 Number": "300 × 370 × 120 mm",
-                    "14 Number": "400 × 270 × 120 mm",
-                    "15 Number": "310 × 440 × 120 mm",
-                    "16 Number": "160 × 300 × 120 mm"
+                    "Number": "13",
+                    "Dimensions": "300 × 370 × 120"
+                }
+            },
+            "14 number - 400X270x120": {
+                description: "Bubble Guard Box — 14 Number (400 × 270 × 120).",
+                photo: "images/accessories/bubble-guard-14.jpg",
+                specs: {
+                    "Number": "14",
+                    "Dimensions": "400 × 270 × 120"
+                }
+            },
+            "15 number - 310X440x120": {
+                description: "Bubble Guard Box — 15 Number (310 × 440 × 120).",
+                photo: "images/accessories/bubble-guard-15.jpg",
+                specs: {
+                    "Number": "15",
+                    "Dimensions": "310 × 440 × 120"
+                }
+            },
+            "16 number - 160X300X120": {
+                description: "Bubble Guard Box — 16 Number (160 × 300 × 120).",
+                photo: "images/accessories/bubble-guard-16.jpg",
+                specs: {
+                    "Number": "16",
+                    "Dimensions": "160 × 300 × 120"
                 }
             }
         }
     };
 
-    // --- CATEGORY SEARCH + SELECT LOGIC ---
-    function initCategoryControls() {
-        const categories = Object.keys(materialDetailsDatabase);
-        const catSelect = document.getElementById('categorySelect');
-        const catDatalist = document.getElementById('categoryDatalist');
+    // --- SINGLE SEARCHABLE COMBO-BOX LOGIC ---
+    let selectedCategory = "";
+    let selectedSubcategory = "";
 
-        catSelect.innerHTML = '<option value="">-- All Categories (Select from List) --</option>';
-        catDatalist.innerHTML = '';
-
-        categories.forEach(cat => {
-            const opt = document.createElement('option');
-            opt.value = cat;
-            opt.text = cat;
-            catSelect.add(opt);
-
-            const dlOpt = document.createElement('option');
-            dlOpt.value = cat;
-            catDatalist.appendChild(dlOpt);
-        });
+    function getComboOptions(type) {
+        if (type === 'cat') {
+            return Object.keys(materialDetailsDatabase);
+        }
+        if (type === 'sub' && selectedCategory && materialDetailsDatabase[selectedCategory]) {
+            return Object.keys(materialDetailsDatabase[selectedCategory]);
+        }
+        return [];
     }
 
-    function renderCategorySuggestions(filterText = '') {
-        const categories = Object.keys(materialDetailsDatabase);
-        const box = document.getElementById('categorySuggestions');
-        const query = filterText.trim().toLowerCase();
+    function renderComboList(type, query = '') {
+        const dropdown = document.getElementById(type === 'cat' ? 'catDropdown' : 'subDropdown');
+        const options = getComboOptions(type);
+        const q = query.trim().toLowerCase();
+        const currentSelected = type === 'cat' ? selectedCategory : selectedSubcategory;
 
-        const matches = categories.filter(c => c.toLowerCase().includes(query));
-        box.innerHTML = '';
+        const matches = options.filter(opt => opt.toLowerCase().includes(q));
+        dropdown.innerHTML = '';
 
         if (matches.length === 0) {
-            box.innerHTML = '<div class="suggestion-empty">No matching category found</div>';
+            dropdown.innerHTML = '<div class="combo-empty">No matching result found</div>';
         } else {
-            matches.forEach(cat => {
+            matches.forEach(opt => {
                 const div = document.createElement('div');
-                div.className = 'suggestion-item';
-                div.innerText = cat;
-                div.onclick = () => selectCategory(cat, true);
-                box.appendChild(div);
+                div.className = 'combo-option' + (opt === currentSelected ? ' selected' : '');
+                div.innerText = opt;
+                div.onmousedown = (e) => {
+                    e.preventDefault();
+                    chooseComboOption(type, opt);
+                };
+                dropdown.appendChild(div);
             });
         }
-        box.style.display = 'block';
+        dropdown.style.display = 'block';
     }
 
-    function showCategorySuggestions() {
-        const val = document.getElementById('categorySearchInput').value;
-        renderCategorySuggestions(val);
+    function openCombo(type) {
+        const input = document.getElementById(type === 'cat' ? 'catComboInput' : 'subComboInput');
+        if (input.disabled) return;
+
+        const otherDropdown = document.getElementById(type === 'cat' ? 'subDropdown' : 'catDropdown');
+        otherDropdown.style.display = 'none';
+
+        const currentSelected = type === 'cat' ? selectedCategory : selectedSubcategory;
+        const filterText = (input.value === currentSelected) ? '' : input.value;
+        renderComboList(type, filterText);
     }
 
-    function handleCategoryInput() {
-        const inputEl = document.getElementById('categorySearchInput');
-        const val = inputEl.value.trim();
-        const categories = Object.keys(materialDetailsDatabase);
-        const exactMatch = categories.find(c => c.toLowerCase() === val.toLowerCase());
+    function toggleCombo(type) {
+        const dropdown = document.getElementById(type === 'cat' ? 'catDropdown' : 'subDropdown');
+        const input = document.getElementById(type === 'cat' ? 'catComboInput' : 'subComboInput');
+        if (input.disabled) return;
 
-        renderCategorySuggestions(val);
-
-        if (exactMatch) {
-            selectCategory(exactMatch, false);
-        } else if (val === '') {
-            selectCategory('', false);
+        if (dropdown.style.display === 'block') {
+            dropdown.style.display = 'none';
+        } else {
+            input.focus();
+            renderComboList(type, '');
         }
     }
 
-    function onCategorySelectChange() {
-        const cat = document.getElementById('categorySelect').value;
-        selectCategory(cat, true);
+    function filterCombo(type) {
+        const input = document.getElementById(type === 'cat' ? 'catComboInput' : 'subComboInput');
+        const clearBtn = document.getElementById(type === 'cat' ? 'catClearBtn' : 'subClearBtn');
+        const val = input.value;
+
+        clearBtn.style.display = val.length > 0 ? 'inline-block' : 'none';
+        renderComboList(type, val);
+
+        const options = getComboOptions(type);
+        const exact = options.find(o => o.toLowerCase() === val.trim().toLowerCase());
+        if (exact) {
+            chooseComboOption(type, exact, false);
+        } else if (val.trim() === '') {
+            clearCombo(type, false);
+        }
     }
 
-    function selectCategory(cat, closeSuggestions) {
-        const catInput = document.getElementById('categorySearchInput');
-        const catSelect = document.getElementById('categorySelect');
-        const catSuggestions = document.getElementById('categorySuggestions');
+    function chooseComboOption(type, value, closeDropdown = true) {
+        if (type === 'cat') {
+            selectedCategory = value;
+            selectedSubcategory = "";
 
-        const subInput = document.getElementById('subcategorySearchInput');
-        const subSelect = document.getElementById('subcategorySelect');
-        const subSuggestions = document.getElementById('subcategorySuggestions');
-        const subDatalist = document.getElementById('subcategoryDatalist');
-        const detailCard = document.getElementById('deviceDetailCard');
+            const catInput = document.getElementById('catComboInput');
+            catInput.value = value;
+            document.getElementById('catClearBtn').style.display = 'inline-block';
+            if (closeDropdown) document.getElementById('catDropdown').style.display = 'none';
 
-        catInput.value = cat || '';
-        catSelect.value = cat || '';
-        if (closeSuggestions) {
-            catSuggestions.style.display = 'none';
+            const subInput = document.getElementById('subComboInput');
+            const subToggleBtn = document.getElementById('subToggleBtn');
+            subInput.disabled = false;
+            subToggleBtn.disabled = false;
+            subInput.value = '';
+            subInput.placeholder = 'Select or type subcategory / device / item...';
+            document.getElementById('subClearBtn').style.display = 'none';
+            document.getElementById('subDropdown').style.display = 'none';
+            document.getElementById('deviceDetailCard').style.display = 'none';
+        } else {
+            selectedSubcategory = value;
+            const subInput = document.getElementById('subComboInput');
+            subInput.value = value;
+            document.getElementById('subClearBtn').style.display = 'inline-block';
+            if (closeDropdown) document.getElementById('subDropdown').style.display = 'none';
+
+            displayDeviceDetails();
         }
+    }
 
-        // Reset Subcategory / Device / Item & Detail Card
-        subInput.value = '';
-        subSelect.innerHTML = '<option value="">-- All Subcategories / Devices / Items --</option>';
-        subDatalist.innerHTML = '';
-        subSuggestions.style.display = 'none';
-        detailCard.style.display = 'none';
+    function clearCombo(type, reopenList = true) {
+        if (type === 'cat') {
+            selectedCategory = "";
+            selectedSubcategory = "";
 
-        if (!cat || !materialDetailsDatabase[cat]) {
+            const catInput = document.getElementById('catComboInput');
+            catInput.value = '';
+            document.getElementById('catClearBtn').style.display = 'none';
+
+            const subInput = document.getElementById('subComboInput');
+            subInput.value = '';
             subInput.disabled = true;
-            subInput.placeholder = 'Select a category first or type to search...';
-            subSelect.disabled = true;
-            return;
-        }
+            subInput.placeholder = 'First select a category...';
+            document.getElementById('subClearBtn').style.display = 'none';
+            document.getElementById('subToggleBtn').disabled = true;
+            document.getElementById('subDropdown').style.display = 'none';
+            document.getElementById('deviceDetailCard').style.display = 'none';
 
-        const subs = Object.keys(materialDetailsDatabase[cat]);
-        subInput.disabled = false;
-        subInput.placeholder = 'Type or search subcategory / device / item...';
-        subSelect.disabled = false;
-
-        subs.forEach(sub => {
-            const opt = document.createElement('option');
-            opt.value = sub;
-            opt.text = sub;
-            subSelect.add(opt);
-
-            const dlOpt = document.createElement('option');
-            dlOpt.value = sub;
-            subDatalist.appendChild(dlOpt);
-        });
-    }
-
-    // --- SUBCATEGORY / DEVICE / ITEM SEARCH + SELECT LOGIC ---
-    function renderSubcategorySuggestions(filterText = '') {
-        const cat = document.getElementById('categorySelect').value;
-        const box = document.getElementById('subcategorySuggestions');
-
-        if (!cat || !materialDetailsDatabase[cat]) {
-            box.style.display = 'none';
-            return;
-        }
-
-        const subs = Object.keys(materialDetailsDatabase[cat]);
-        const query = filterText.trim().toLowerCase();
-        const matches = subs.filter(s => s.toLowerCase().includes(query));
-
-        box.innerHTML = '';
-        if (matches.length === 0) {
-            box.innerHTML = '<div class="suggestion-empty">No matching item found</div>';
+            if (reopenList) {
+                catInput.focus();
+                renderComboList('cat', '');
+            }
         } else {
-            matches.forEach(sub => {
-                const div = document.createElement('div');
-                div.className = 'suggestion-item';
-                div.innerText = sub;
-                div.onclick = () => selectSubcategory(sub, true);
-                box.appendChild(div);
-            });
-        }
-        box.style.display = 'block';
-    }
+            selectedSubcategory = "";
+            const subInput = document.getElementById('subComboInput');
+            subInput.value = '';
+            document.getElementById('subClearBtn').style.display = 'none';
+            document.getElementById('deviceDetailCard').style.display = 'none';
 
-    function showSubcategorySuggestions() {
-        const val = document.getElementById('subcategorySearchInput').value;
-        renderSubcategorySuggestions(val);
-    }
-
-    function handleSubcategoryInput() {
-        const cat = document.getElementById('categorySelect').value;
-        if (!cat || !materialDetailsDatabase[cat]) return;
-
-        const inputEl = document.getElementById('subcategorySearchInput');
-        const val = inputEl.value.trim();
-        const subs = Object.keys(materialDetailsDatabase[cat]);
-        const exactMatch = subs.find(s => s.toLowerCase() === val.toLowerCase());
-
-        renderSubcategorySuggestions(val);
-
-        if (exactMatch) {
-            selectSubcategory(exactMatch, false);
-        } else if (val === '') {
-            selectSubcategory('', false);
+            if (reopenList && !subInput.disabled) {
+                subInput.focus();
+                renderComboList('sub', '');
+            }
         }
     }
 
-    function onSubcategorySelectChange() {
-        const sub = document.getElementById('subcategorySelect').value;
-        selectSubcategory(sub, true);
-    }
-
-    function selectSubcategory(sub, closeSuggestions) {
-        const subInput = document.getElementById('subcategorySearchInput');
-        const subSelect = document.getElementById('subcategorySelect');
-        const subSuggestions = document.getElementById('subcategorySuggestions');
-
-        subInput.value = sub || '';
-        subSelect.value = sub || '';
-        if (closeSuggestions) {
-            subSuggestions.style.display = 'none';
-        }
-
-        displayDeviceDetails();
-    }
-
-    // Close suggestion dropdowns on outside click
     document.addEventListener('click', function (e) {
-        const catWrap = document.getElementById('categorySearchInput')?.closest('.calc-group');
-        const subWrap = document.getElementById('subcategorySearchInput')?.closest('.calc-group');
-
-        if (catWrap && !catWrap.contains(e.target)) {
-            document.getElementById('categorySuggestions').style.display = 'none';
+        if (!document.getElementById('catComboWrapper').contains(e.target)) {
+            document.getElementById('catDropdown').style.display = 'none';
         }
-        if (subWrap && !subWrap.contains(e.target)) {
-            document.getElementById('subcategorySuggestions').style.display = 'none';
+        if (!document.getElementById('subComboWrapper').contains(e.target)) {
+            document.getElementById('subDropdown').style.display = 'none';
         }
     });
 
     function displayDeviceDetails() {
-        const cat = document.getElementById('categorySelect').value;
-        const sub = document.getElementById('subcategorySelect').value;
+        const cat = selectedCategory;
+        const sub = selectedSubcategory;
         const detailCard = document.getElementById('deviceDetailCard');
 
         if (!cat || !sub || !materialDetailsDatabase[cat]?.[sub]) {
@@ -1076,7 +1610,6 @@
         document.getElementById('deviceTitle').innerText = `${cat} — ${sub}`;
         document.getElementById('deviceDescription').innerText = item.description || "No description available.";
 
-        // Optional QC / Warning Note Banner
         const noteBanner = document.getElementById('deviceNoteBanner');
         if (item.note && item.note.trim() !== "") {
             noteBanner.style.display = 'block';
@@ -1086,7 +1619,6 @@
             noteBanner.innerText = '';
         }
 
-        // Populate Specs Table
         const tbody = document.querySelector('#deviceSpecsTable tbody');
         tbody.innerHTML = '';
         const specs = item.specs || {};
@@ -1102,7 +1634,6 @@
             tbody.appendChild(tr);
         });
 
-        // Photo handling
         const imgEl = document.getElementById('devicePhoto');
         const fallbackEl = document.getElementById('photoFallback');
         const expectedPathEl = document.getElementById('expectedPhotoPath');
@@ -1121,9 +1652,8 @@
         }
     }
 
-    // Initialize both sections
+    // Initialize QC Selector
     populateSelector();
-    initCategoryControls();
 </script>
 
 </body>
