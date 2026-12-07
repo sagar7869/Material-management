@@ -763,7 +763,7 @@
     const CUSTOM_SPECS_STORAGE_KEY = "material_management_custom_specs_v1";
     const GH_CONFIG_STORAGE_KEY = "material_management_gh_config_v1";
     const TOKEN_UNLOCK_SESSION_KEY = "material_management_token_pin_unlocked";
-    const DEFAULT_GH_TOKEN = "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";
+    const DEFAULT_GH_TOKEN = "";
     const TOKEN_ACCESS_PIN = "786977";
 
     let isTokenPanelUnlocked = sessionStorage.getItem(TOKEN_UNLOCK_SESSION_KEY) === "1";
@@ -852,9 +852,10 @@
         } catch (e) {
             saved = {};
         }
-        const resolvedToken = (saved.token && saved.token.trim()) ? saved.token.trim() : DEFAULT_GH_TOKEN.trim();
+        const rawToken = (saved.token && saved.token.trim()) ? saved.token.trim() : DEFAULT_GH_TOKEN.trim();
+        const cleanToken = rawToken.replace(/^Bearer\s+/i, "").replace(/^token\s+/i, "").trim();
         return {
-            token: resolvedToken,
+            token: cleanToken,
             owner: (saved.owner || "sagar7869").trim(),
             repo: (saved.repo || "Material-management").trim(),
             branch: (saved.branch || "main").trim(),
@@ -883,19 +884,62 @@
         }
     }
 
-    function saveGhConfigFromUi() {
+    async function saveGhConfigFromUi() {
+        const cleanToken = document.getElementById("ghTokenInput").value
+            .replace(/^Bearer\s+/i, "")
+            .replace(/^token\s+/i, "")
+            .trim();
+
         const cfg = {
-            token: document.getElementById("ghTokenInput").value.trim(),
+            token: cleanToken,
             owner: document.getElementById("ghOwnerInput").value.trim() || "sagar7869",
             repo: document.getElementById("ghRepoInput").value.trim() || "Material-management",
             branch: document.getElementById("ghBranchInput").value.trim() || "main",
             path: document.getElementById("ghFilePathInput").value.trim() || "index.html"
         };
-        localStorage.setItem(GH_CONFIG_STORAGE_KEY, JSON.stringify(cfg));
-        updateGhBadge(cfg);
+
         const st = document.getElementById("ghConfigStatus");
-        st.style.color = "#27ae60";
-        st.innerText = "Token & settings saved in browser.";
+        if (!cfg.token) {
+            st.style.color = "#c0392b";
+            st.innerText = "Please paste a valid GitHub PAT first.";
+            return;
+        }
+
+        st.style.color = "#2c3e50";
+        st.innerText = "Verifying token with GitHub...";
+
+        try {
+            const authHeader = cfg.token.startsWith("github_pat_")
+                ? `Bearer ${cfg.token}`
+                : `token ${cfg.token}`;
+
+            const checkUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}`;
+            const res = await fetch(checkUrl, {
+                headers: {
+                    "Authorization": authHeader,
+                    "Accept": "application/vnd.github+json"
+                }
+            });
+
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                st.style.color = "#c0392b";
+                st.innerText = `Token verification failed (${res.status}): ${err.message || res.statusText}. Token not saved.`;
+                return;
+            }
+
+            localStorage.setItem(GH_CONFIG_STORAGE_KEY, JSON.stringify(cfg));
+            document.getElementById("ghTokenInput").value = cfg.token;
+            updateGhBadge(cfg);
+            st.style.color = "#27ae60";
+            st.innerText = "Verified & saved permanently in browser! Locking panel...";
+            setTimeout(() => {
+                lockTokenPanel();
+            }, 900);
+        } catch (e) {
+            st.style.color = "#c0392b";
+            st.innerText = `Network error while verifying token: ${e.message}`;
+        }
     }
 
     function clearSavedGhToken() {
@@ -1049,12 +1093,17 @@
     async function pushSpecToGitHub(category, subcategory, heading, detail) {
         const cfg = getGhConfig();
         if (!cfg.token) {
-            return { ok: false, message: "Saved locally. Unlock top-right lock icon to add GitHub PAT." };
+            openTokenPinModal();
+            return { ok: false, message: "Saved locally. Enter PIN (786977) to set your GitHub PAT once." };
         }
+
+        const authHeader = cfg.token.startsWith("github_pat_")
+            ? `Bearer ${cfg.token}`
+            : `token ${cfg.token}`;
 
         const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}`;
         const headers = {
-            "Authorization": `Bearer ${cfg.token}`,
+            "Authorization": authHeader,
             "Accept": "application/vnd.github+json",
             "Content-Type": "application/json"
         };
@@ -1062,6 +1111,10 @@
         const getRes = await fetch(apiUrl, { headers });
         if (!getRes.ok) {
             const errData = await getRes.json().catch(() => ({}));
+            if (getRes.status === 401) {
+                openTokenPinModal();
+                return { ok: false, message: "Saved locally, but GitHub Token expired/revoked (401). Unlock with PIN 786977 & paste a fresh token." };
+            }
             return { ok: false, message: `GitHub read failed (${getRes.status}): ${errData.message || getRes.statusText}` };
         }
 
