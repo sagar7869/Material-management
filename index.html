@@ -1551,7 +1551,7 @@
 
         if (!putRes.ok) {
             const errData = await putRes.json().catch(() => ({}));
-            return { ok: false, message: `Deleted locally, but GitHub commit failed (${putRes.status}): ${errData.message || errData.statusText}` };
+            return { ok: false, message: `Deleted locally, but GitHub commit failed (${putRes.status}): ${errData.message || putRes.statusText}` };
         }
 
         return { ok: true, message: `Deleted "${heading}" & removed from ${cfg.owner}/${cfg.repo} (${cfg.branch})!` };
@@ -1561,7 +1561,7 @@
         const dbAnchor = sourceHtml.indexOf("const materialDetailsDatabase");
         const searchStart = dbAnchor !== -1 ? dbAnchor : 0;
 
-        const catRe = new RegExp(`["']${escapeRegex(category.trim())}["']\s*:\s*\{`);
+        const catRe = new RegExp(`["']${escapeRegex(category.trim())}["']\\s*:\\s*\\{`);
         const catMatch = catRe.exec(sourceHtml.slice(searchStart));
         if (!catMatch) {
             return { ok: false, reason: `Category "${category}" not found in file.` };
@@ -1573,7 +1573,7 @@
         }
 
         const catBlock = sourceHtml.slice(catOpenBrace, catCloseBrace + 1);
-        const subRe = new RegExp(`["']${escapeRegex(subcategory.trim())}["']\s*:\s*\{`);
+        const subRe = new RegExp(`["']${escapeRegex(subcategory.trim())}["']\\s*:\\s*\\{`);
         const subMatch = subRe.exec(catBlock);
         if (!subMatch) {
             return { ok: false, reason: `Item "${subcategory}" not found in file.` };
@@ -1589,24 +1589,19 @@
         const specsRe = /["']?specs["']?\s*:\s*\{/;
         const specsMatch = specsRe.exec(subBlock);
 
-        // If item did not have a specs block yet in sourceHtml, create one with the new entry
         if (!specsMatch) {
             const beforeSubClose = sourceHtml.slice(subOpenBrace + 1, subCloseBrace).trimEnd();
             const needsSubComma = beforeSubClose.length > 0 && !beforeSubClose.endsWith(",");
             const newSpecsBlock =
-                `${needsSubComma ? "," : ""}
-            specs: {
-` +
-                `                ${JSON.stringify(newHeading)}: ${JSON.stringify(newDetail)}
-` +
+                `${needsSubComma ? "," : ""}\n            specs: {\n` +
+                `                ${JSON.stringify(newHeading)}: ${JSON.stringify(newDetail)}\n` +
                 `            }`;
 
             let subInsertPos = subCloseBrace;
-            while (subInsertPos > subOpenBrace + 1 && (sourceHtml[subInsertPos - 1] === " " || sourceHtml[subInsertPos - 1] === "	")) {
+            while (subInsertPos > subOpenBrace + 1 && (sourceHtml[subInsertPos - 1] === " " || sourceHtml[subInsertPos - 1] === "\t")) {
                 subInsertPos--;
             }
-            return { ok: true, html: sourceHtml.slice(0, subInsertPos) + newSpecsBlock + "
-        " + sourceHtml.slice(subCloseBrace) };
+            return { ok: true, html: sourceHtml.slice(0, subInsertPos) + newSpecsBlock + "\n        " + sourceHtml.slice(subCloseBrace) };
         }
 
         const openBraceIdx = subOpenBrace + specsMatch.index + specsMatch[0].lastIndexOf("{");
@@ -1616,7 +1611,7 @@
         }
 
         const innerSpecs = sourceHtml.slice(openBraceIdx + 1, closeBraceIdx);
-        const keyRe = new RegExp(`(^|,?)([\s\r\n]*)(?:["']${escapeRegex(oldHeading)}["']|${escapeRegex(oldHeading)})\s*:\s*`);
+        const keyRe = new RegExp(`(^|,?)([\\s\\r\\n]*)(?:["']${escapeRegex(oldHeading)}["']|${escapeRegex(oldHeading)})\\s*:\\s*`);
         const keyMatch = keyRe.exec(innerSpecs);
 
         const replacementPair = `${JSON.stringify(newHeading)}: ${JSON.stringify(newDetail)}`;
@@ -1649,17 +1644,14 @@
             return { ok: true, html: sourceHtml.slice(0, openBraceIdx + 1) + updatedInner + sourceHtml.slice(closeBraceIdx) };
         }
 
-        // If oldHeading was only in localStorage / not yet hardcoded in sourceHtml, append newHeading: newDetail
         const trimmedBefore = innerSpecs.trimEnd();
         const needsComma = trimmedBefore.length > 0 && !trimmedBefore.endsWith(",");
-        const newEntryLine = `${needsComma ? "," : ""}
-                    ${replacementPair}`;
+        const newEntryLine = `${needsComma ? "," : ""}\n                    ${replacementPair}`;
         let insertPos = closeBraceIdx;
-        while (insertPos > openBraceIdx + 1 && (sourceHtml[insertPos - 1] === " " || sourceHtml[insertPos - 1] === "	")) {
+        while (insertPos > openBraceIdx + 1 && (sourceHtml[insertPos - 1] === " " || sourceHtml[insertPos - 1] === "\t")) {
             insertPos--;
         }
-        return { ok: true, html: sourceHtml.slice(0, insertPos) + newEntryLine + "
-                " + sourceHtml.slice(closeBraceIdx) };
+        return { ok: true, html: sourceHtml.slice(0, insertPos) + newEntryLine + "\n                " + sourceHtml.slice(closeBraceIdx) };
     }
 
     async function updateSpecOnGitHub(category, subcategory, oldHeading, newHeading, newDetail) {
