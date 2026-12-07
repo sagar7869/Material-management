@@ -1,1599 +1,2470 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Material Management System — sagar7869</title>
-  <style>
-    :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --primary: #0284c7;
-      --primary-hover: #0369a1;
-      --primary-soft: #e0f2fe;
-      --success-bg: #dcfce7;
-      --success-text: #166534;
-      --success-border: #86efac;
-      --danger-bg: #fee2e2;
-      --danger-text: #991b1b;
-      --danger-border: #fca5a5;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
-      --radius: 10px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-
-    /* Top Header & Lock Button */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .brand-title {
-      font-size: 1.08rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .badge {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary-hover);
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .lock-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 13px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .lock-pill:hover {
-      background: #e2e8f0;
-      border-color: #94a3b8;
-    }
-
-    .lock-pill.unlocked {
-      background: var(--success-bg);
-      color: var(--success-text);
-      border-color: var(--success-border);
-    }
-
-    /* Layout Container */
-    .container {
-      max-width: 1140px;
-      margin: 20px auto;
-      padding: 0 16px 40px;
-    }
-
-    /* Navigation Tabs */
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      padding: 9px 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn:hover {
-      color: var(--text);
-      background: var(--surface-alt);
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .tab-pane {
-      display: none;
-    }
-
-    .tab-pane.active {
-      display: block;
-    }
-
-    /* Cards & Grids */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: 1.08rem;
-      font-weight: 700;
-    }
-
-    .card-subtitle {
-      margin: 2px 0 0;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-    }
-
-    /* Summary KPI Boxes */
-    .kpi-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-    }
-
-    .kpi-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .kpi-value {
-      font-size: 1.35rem;
-      font-weight: 700;
-      margin-top: 4px;
-      color: var(--text);
-    }
-
-    /* Form Controls */
-    .field {
-      margin-bottom: 12px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: var(--text);
-    }
-
-    input[type="text"],
-    input[type="password"],
-    input[type="number"],
-    textarea,
-    select {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-size: 0.93rem;
-      color: var(--text);
-      background: var(--surface);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    input:focus,
-    textarea:focus,
-    select:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
-    }
-
-    textarea {
-      min-height: 82px;
-      resize: vertical;
-    }
-
-    /* Searchable Combo-Box */
-    .combo-wrapper {
-      position: relative;
-    }
-
-    .combo-dropdown {
-      position: absolute;
-      top: calc(100% + 3px);
-      left: 0;
-      right: 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      max-height: 220px;
-      overflow-y: auto;
-      z-index: 35;
-      display: none;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
-    }
-
-    .combo-dropdown.open {
-      display: block;
-    }
-
-    .combo-option {
-      padding: 9px 12px;
-      font-size: 0.9rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .combo-option:hover,
-    .combo-option.active {
-      background: var(--primary-soft);
-      color: var(--primary-hover);
-      font-weight: 600;
-    }
-
-    .combo-empty {
-      padding: 9px 12px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    /* Buttons */
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .btn {
-      padding: 9px 15px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-
-    .btn:hover {
-      background: #e2e8f0;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-danger {
-      background: var(--danger-bg);
-      border-color: var(--danger-border);
-      color: var(--danger-text);
-    }
-
-    .btn-danger:hover {
-      background: #fecaca;
-    }
-
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 0.8rem;
-    }
-
-    /* Status Banners */
-    .status-box {
-      margin-top: 12px;
-      padding: 10px 13px;
-      border-radius: 7px;
-      font-size: 0.87rem;
-      display: none;
-      white-space: pre-wrap;
-      border: 1px solid transparent;
-    }
-
-    .status-box.show {
-      display: block;
-    }
-
-    .status-box.ok {
-      background: var(--success-bg);
-      color: var(--success-text);
-      border-color: var(--success-border);
-    }
-
-    .status-box.err {
-      background: var(--danger-bg);
-      color: var(--danger-text);
-      border-color: var(--danger-border);
-    }
-
-    .status-box.warn {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border-color: #fcd34d;
-    }
-
-    /* GitHub Sync Panel (Hidden until PIN 786977 unlocked via top-right lock icon) */
-    #ghSyncPanel {
-      display: none;
-      border-color: var(--primary);
-      background: #f0f9ff;
-    }
-
-    #ghSyncPanel.unlocked-visible {
-      display: block;
-    }
-
-    /* Table */
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      margin-top: 12px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-
-    th, td {
-      border: 1px solid var(--border);
-      padding: 9px 11px;
-      text-align: left;
-      vertical-align: top;
-    }
-
-    th {
-      background: var(--surface-alt);
-      font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-    }
-
-    tr:nth-child(even) td {
-      background: #fafcff;
-    }
-
-    /* PIN Modal */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 370px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
-    }
-
-    .modal-header {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .modal-desc {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .modal-err {
-      min-height: 20px;
-      font-size: 0.83rem;
-      color: var(--danger-text);
-      font-weight: 600;
-      margin-top: 6px;
-    }
-
-    /* Footer */
-    .app-footer {
-      text-align: center;
-      padding: 24px 16px 36px;
-      color: var(--muted);
-      font-size: 0.86rem;
-      font-weight: 500;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical QC & Material Details Tool</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --border: #dde2e6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            margin: 0;
+            padding: 20px;
+            color: #2c3e50;
+        }
+
+        h1, h2, h3 { text-align: center; color: var(--primary); margin-top: 0; }
+
+        .container { max-width: 1050px; margin: 0 auto; position: relative; }
+
+        /* Top-Right Token Lock Button & PIN Modal */
+        .top-lock-btn {
+            position: fixed;
+            top: 16px;
+            right: 18px;
+            z-index: 120;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 13px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--primary);
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+            transition: all 0.18s ease;
+        }
+
+        .top-lock-btn:hover {
+            background: #f8fafc;
+            border-color: var(--accent);
+        }
+
+        .top-lock-btn.unlocked {
+            background: #eafaf1;
+            color: #1e8449;
+            border-color: #27ae60;
+        }
+
+        .pin-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .pin-modal-backdrop.open {
+            display: flex;
+        }
+
+        .pin-modal-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 340px;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+            border: 1px solid var(--border);
+        }
+
+        .pin-modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .pin-modal-sub {
+            font-size: 13px;
+            color: #576574;
+            margin-bottom: 12px;
+        }
+
+        .pin-modal-err {
+            min-height: 18px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--danger);
+            margin-top: 6px;
+        }
+
+        .pin-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        /* Top Tab Navigation */
+        .top-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: #dfe6e9;
+            padding: 6px;
+            border-radius: 10px;
+            padding-right: 6px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--primary);
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Panel */
+        .panel {
+            background: white;
+            padding: 22px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            margin-bottom: 18px;
+        }
+
+        .calc-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 6px; font-weight: bold; color: var(--primary); }
+        input[type="number"], input[type="text"], input[type="password"], select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+            background: #fff;
+        }
+
+        /* Single Searchable Dropdown (Combo-box) */
+        .combo-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .combo-input {
+            width: 100%;
+            padding: 12px 68px 12px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+            background: #fff;
+            color: var(--primary);
+            transition: border-color 0.2s;
+        }
+
+        .combo-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+        }
+
+        .combo-input:disabled {
+            background: #f1f3f5;
+            color: #868e96;
+            cursor: not-allowed;
+        }
+
+        .combo-actions {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .combo-icon-btn {
+            background: transparent;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 4px 6px;
+            font-size: 13px;
+            border-radius: 4px;
+            line-height: 1;
+        }
+
+        .combo-icon-btn:hover:not(:disabled) {
+            background: #e9ecef;
+            color: var(--primary);
+        }
+
+        .combo-icon-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .combo-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            max-height: 240px;
+            overflow-y: auto;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.14);
+            z-index: 50;
+        }
+
+        .combo-option {
+            padding: 11px 14px;
+            cursor: pointer;
+            font-size: 14.5px;
+            border-bottom: 1px solid #f1f3f5;
+            color: var(--primary);
+        }
+
+        .combo-option:last-child { border-bottom: none; }
+
+        .combo-option:hover,
+        .combo-option.selected,
+        .combo-option.highlighted {
+            background: #eaf4fc;
+            font-weight: 600;
+        }
+
+        .combo-option.highlighted {
+            outline: 2px solid var(--accent);
+            outline-offset: -2px;
+        }
+
+        .combo-empty {
+            padding: 12px 14px;
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+
+        button.action-btn {
+            padding: 12px 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        button.action-btn:hover { background-color: #1f2d3a; }
+
+        /* Display Area */
+        .display-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            display: none;
+            border-left: 5px solid var(--accent);
+            margin-bottom: 20px;
+        }
+
+        .display-card h3 {
+            text-align: left;
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 10px;
+            margin-bottom: 18px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .info-item strong { display: block; color: var(--primary); margin-bottom: 4px; }
+
+        .checklist-display {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #eee;
+            font-size: 14px;
+            white-space: pre-wrap;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: none;
+            text-align: center;
+        }
+
+        .pass { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .fail { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        /* Material Details Tab Layout */
+        .detail-layout {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .photo-box {
+            background: #f8f9fa;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            position: sticky;
+            top: 15px;
+        }
+
+        .photo-box img {
+            max-width: 100%;
+            max-height: 340px;
+            object-fit: contain;
+            border-radius: 6px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .photo-placeholder {
+            padding: 45px 15px;
+            color: #6c757d;
+            font-size: 13px;
+            line-height: 1.5;
+            border: 2px dashed #ced4da;
+            border-radius: 6px;
+            background: #ffffff;
+        }
+
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .spec-table th, .spec-table td {
+            border: 1px solid var(--border);
+            padding: 9px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .spec-table th {
+            background: #f1f4f7;
+            width: 44%;
+            color: var(--primary);
+        }
+
+        .section-row td {
+            background: #e8eef3;
+            font-weight: bold;
+            color: var(--primary);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .note-banner {
+            background: #fff8e6;
+            border-left: 4px solid #f39c12;
+            padding: 10px 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 13.5px;
+            color: #7d5a00;
+            display: none;
+        }
+
+        /* Token Config Panel (Hidden until PIN 786977 unlocked via top-right lock icon) */
+        .gh-config-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .gh-panel-body {
+            display: none;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Add & Hardcode Spec Box */
+        .add-spec-box {
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 2px solid var(--light);
+        }
+
+        .add-spec-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .btn-save {
+            padding: 12px 18px;
+            background-color: var(--success);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14.5px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-save:hover { background-color: #219150; }
+        .btn-save:disabled { background-color: #95a5a6; cursor: not-allowed; }
+
+        .btn-secondary {
+            padding: 9px 14px;
+            background-color: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover { background-color: #2980b9; }
+
+        .btn-outline {
+            padding: 9px 14px;
+            background-color: #f8f9fa;
+            color: var(--primary);
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-outline:hover { background-color: #e9ecef; }
+
+        .hardcode-area {
+            margin-top: 14px;
+            background: #1e272e;
+            color: #f5f6fa;
+            padding: 14px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .hardcode-area pre {
+            margin: 10px 0 0 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-size: 12.5px;
+            font-family: Consolas, Monaco, monospace;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .status-msg {
+            margin-top: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        /* Footer */
+        .app-footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 14px 10px;
+            color: #576574;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .info-grid, .detail-layout, .add-spec-grid, .gh-config-grid {
+                grid-template-columns: 1fr;
+            }
+            .photo-box {
+                position: static;
+            }
+        }
+    </style>
 </head>
 <body>
-  <!-- Top Navigation & Lock Trigger -->
-  <header class="topbar">
-    <div class="brand-group">
-      <div class="brand-title">
-        <span>Material Management</span>
-        <span class="badge">sagar7869</span>
-      </div>
+
+<!-- Top-Right Lock Icon for Token & GitHub Sync Access -->
+<button type="button" id="topLockIconBtn" class="top-lock-btn" title="Token / GitHub Sync (PIN Required)" onclick="handleTopLockClick()">
+    <span id="topLockGlyph">🔒</span>
+    <span id="topLockText">Token</span>
+</button>
+
+<!-- 6-Digit PIN Modal (PIN: 786977) -->
+<div id="tokenPinModal" class="pin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tokenPinTitle">
+    <div class="pin-modal-card">
+        <div id="tokenPinTitle" class="pin-modal-title">Enter 6-Digit PIN</div>
+        <div class="pin-modal-sub">Token &amp; GitHub settings kholne ke liye PIN dalein.</div>
+        <label for="tokenPinInput" style="font-size:13px;">PIN</label>
+        <input type="password" id="tokenPinInput" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="off" onkeydown="handlePinKeydown(event)">
+        <div id="tokenPinError" class="pin-modal-err"></div>
+        <div class="pin-modal-actions">
+            <button type="button" class="btn-outline" onclick="closeTokenPinModal()">Cancel</button>
+            <button type="button" class="btn-secondary" onclick="verifyTokenPin()">Unlock</button>
+        </div>
     </div>
-    <div class="header-right">
-      <button
-        type="button"
-        id="topLockBtn"
-        class="lock-pill"
-        title="Click to unlock or lock GitHub Direct Commit Sync (6-digit PIN)"
-        aria-label="Lock or unlock GitHub Sync"
-      >
-        <span id="lockIcon">🔒</span>
-        <span id="lockText">Sync Locked</span>
-      </button>
-    </div>
-  </header>
+</div>
 
-  <main class="container">
-    <!-- KPI Overview -->
-    <section class="grid-4" style="margin-bottom: 16px;">
-      <div class="kpi-box">
-        <div class="kpi-label">Total Specifications</div>
-        <div class="kpi-value" id="kpiTotalSpecs">0</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">Categories</div>
-        <div class="kpi-value" id="kpiCategories">0</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">Items Tracked</div>
-        <div class="kpi-value" id="kpiItems">0</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-label">GitHub Sync Status</div>
-        <div class="kpi-value" id="kpiSyncState" style="font-size: 1rem; padding-top: 6px;">Locked</div>
-      </div>
-    </section>
-
-    <!-- GitHub Direct Commit Sync Panel (Unlocked via Top-Right Lock + PIN 786977) -->
-    <section id="ghSyncPanel" class="card" aria-live="polite">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">GitHub Direct Commit Sync</h2>
-          <p class="card-subtitle">
-            Token is stored in browser <code>localStorage</code> only (never hardcoded in repository source).
-          </p>
-        </div>
-        <button type="button" id="lockPanelBtn" class="btn btn-sm">🔒 Lock Panel</button>
-      </div>
-
-      <div class="grid-4">
-        <div class="field">
-          <label for="ghOwner">GitHub Owner</label>
-          <input type="text" id="ghOwner" value="sagar7869" />
-        </div>
-        <div class="field">
-          <label for="ghRepo">Repository Name</label>
-          <input type="text" id="ghRepo" value="Material-management" />
-        </div>
-        <div class="field">
-          <label for="ghBranch">Branch</label>
-          <input type="text" id="ghBranch" value="main" />
-        </div>
-        <div class="field">
-          <label for="ghPath">Target File Path</label>
-          <input type="text" id="ghPath" value="index.html" />
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="field">
-          <label for="ghTokenInput">Fine-Grained PAT (Contents: Read &amp; Write)</label>
-          <input
-            type="password"
-            id="ghTokenInput"
-            placeholder="Paste fine-grained GitHub token here..."
-            autocomplete="off"
-          />
-        </div>
-        <div class="field">
-          <label for="ghCommitMsg">Commit Message</label>
-          <input
-            type="text"
-            id="ghCommitMsg"
-            value="Update Material-management via web UI"
-          />
-        </div>
-      </div>
-
-      <div class="btn-row">
-        <button type="button" id="saveGhConfigBtn" class="btn">Save Settings to LocalStorage</button>
-        <button type="button" id="clearGhTokenBtn" class="btn btn-danger">Clear Saved Token</button>
-        <button type="button" id="pushToGithubBtn" class="btn btn-primary">Save &amp; Push to GitHub</button>
-      </div>
-
-      <div id="ghSyncStatus" class="status-box"></div>
-    </section>
-
-    <!-- Main Tabs -->
-    <nav class="nav-tabs" role="tablist">
-      <button type="button" class="tab-btn active" data-tab="specsTab" role="tab">
-        Specifications &amp; Entry
-      </button>
-      <button type="button" class="tab-btn" data-tab="catalogTab" role="tab">
-        Add Custom Category / Item
-      </button>
-      <button type="button" class="tab-btn" data-tab="backupTab" role="tab">
-        Backup &amp; Export (JSON / CSV)
-      </button>
-    </nav>
-
-    <!-- TAB 1: Specifications & Entry -->
-    <div id="specsTab" class="tab-pane active">
-      <section class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Add Material Specification</h2>
-            <p class="card-subtitle">
-              Use <code>ArrowUp</code> / <code>ArrowDown</code>, <code>Enter</code>, and <code>Escape</code> in searchable combo-boxes.
-            </p>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field combo-wrapper">
-            <label for="categoryComboInput">Category *</label>
-            <input
-              type="text"
-              id="categoryComboInput"
-              placeholder="Search or choose category..."
-              autocomplete="off"
-            />
-            <div id="categoryComboList" class="combo-dropdown" role="listbox"></div>
-          </div>
-
-          <div class="field combo-wrapper">
-            <label for="itemComboInput">Item / Subcategory *</label>
-            <input
-              type="text"
-              id="itemComboInput"
-              placeholder="Search or choose item..."
-              autocomplete="off"
-            />
-            <div id="itemComboList" class="combo-dropdown" role="listbox"></div>
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <div class="field">
-            <label for="specHeadingInput">Specification / Parameter Heading *</label>
-            <input
-              type="text"
-              id="specHeadingInput"
-              placeholder="e.g., Zinc Coating / Thickness / Grade"
-            />
-          </div>
-          <div class="field">
-            <label for="specValueInput">Standard / Value / Tolerance</label>
-            <input
-              type="text"
-              id="specValueInput"
-              placeholder="e.g., 80+ micron / 45x28x4.0 mm"
-            />
-          </div>
-          <div class="field">
-            <label for="specVendorInput">Vendor / Remark (Optional)</label>
-            <input
-              type="text"
-              id="specVendorInput"
-              placeholder="e.g., Vidya / Parmar / Batch note"
-            />
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="specNotesInput">Detailed Notes / Inspection Criteria</label>
-          <textarea
-            id="specNotesInput"
-            placeholder="Enter detailed technical notes, testing references, or acceptance criteria..."
-          ></textarea>
-        </div>
-
-        <div class="btn-row">
-          <button type="button" id="saveSpecBtn" class="btn btn-primary">Save Specification</button>
-          <button type="button" id="resetSpecFormBtn" class="btn">Reset Form</button>
-        </div>
-
-        <div id="specFormStatus" class="status-box"></div>
-      </section>
-
-      <section class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Saved Specifications Table</h2>
-            <p class="card-subtitle">Filter records by keyword or category.</p>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="tableSearchInput">Search Records</label>
-            <input
-              type="text"
-              id="tableSearchInput"
-              placeholder="Search category, item, heading, value, or vendor..."
-            />
-          </div>
-          <div class="field">
-            <label for="tableCategoryFilter">Filter by Category</label>
-            <select id="tableCategoryFilter">
-              <option value="">All Categories</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Category</th>
-                <th>Item</th>
-                <th>Heading</th>
-                <th>Value / Spec</th>
-                <th>Vendor / Remark</th>
-                <th>Notes</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="specsTableBody"></tbody>
-          </table>
-        </div>
-      </section>
+<div class="container">
+    <!-- Top Tabs -->
+    <div class="top-tabs">
+        <button id="tabBtnQc" class="tab-btn active" onclick="switchTab('qcTab', 'tabBtnQc')">
+            QC Inspection Tool
+        </button>
+        <button id="tabBtnDetails" class="tab-btn" onclick="switchTab('detailsTab', 'tabBtnDetails')">
+            Material Details
+        </button>
     </div>
 
-    <!-- TAB 2: Add Custom Category / Item -->
-    <div id="catalogTab" class="tab-pane">
-      <section class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Add Custom Category &amp; Item</h2>
-            <p class="card-subtitle">Custom entries persist in <code>localStorage</code> and appear immediately in combo-boxes.</p>
-          </div>
-        </div>
+    <!-- TAB 1: EXISTING QC INSPECTION TOOL -->
+    <div id="qcTab" class="tab-content active">
+        <h1>Technical QC Inspection Tool</h1>
 
-        <div class="grid-2">
-          <div class="field">
-            <label for="newCategoryName">New Category Name</label>
-            <input type="text" id="newCategoryName" placeholder="e.g., MMS & Structural Steel" />
-            <div class="btn-row">
-              <button type="button" id="addCategoryBtn" class="btn btn-primary">Add Category</button>
+        <div class="panel">
+            <div class="calc-group">
+                <label>Select Category & Material</label>
+                <select id="materialSelect" onchange="displayMaterialData()">
+                    <option value="">-- Choose a Material --</option>
+                </select>
             </div>
-          </div>
-
-          <div class="field">
-            <label for="targetCategoryForItem">Select Category for New Item</label>
-            <select id="targetCategoryForItem"></select>
-            <label for="newItemName" style="margin-top: 10px;">New Item / Subcategory Name</label>
-            <input type="text" id="newItemName" placeholder="e.g., HDG Plate Washer 45x28x4.0" />
-            <div class="btn-row">
-              <button type="button" id="addItemBtn" class="btn btn-primary">Add Item to Category</button>
+            <div class="calc-group">
+                <label>Total Received Quantity</label>
+                <input type="number" id="receivedQty" placeholder="Enter total quantity received">
             </div>
-          </div>
+            <button class="action-btn" onclick="calculateInspection()">Calculate Sample & View Detailed Specs</button>
         </div>
 
-        <div id="catalogStatus" class="status-box"></div>
-      </section>
+        <div id="displayCard" class="display-card">
+            <h3 id="displayName"></h3>
+
+            <div class="info-grid">
+                <div class="info-item"><strong>Sampling Ratio</strong><span id="displaySampling"></span></div>
+                <div class="info-item"><strong>Acceptance Criteria</strong><span id="displayCriteria"></span></div>
+            </div>
+
+            <div style="margin-top:15px;"><strong>Detailed Technical Specifications & Checklist:</strong>
+                <div id="displayChecks" class="checklist-display"></div>
+            </div>
+
+            <div id="resultBox" class="result-box"></div>
+        </div>
     </div>
 
-    <!-- TAB 3: Backup & Export -->
-    <div id="backupTab" class="tab-pane">
-      <section class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Backup &amp; Export</h2>
-            <p class="card-subtitle">Download your specifications as JSON or CSV, or restore from a JSON backup.</p>
-          </div>
+    <!-- TAB 2: MATERIAL DETAILS -->
+    <div id="detailsTab" class="tab-content">
+        <h1>Material Details & Specifications</h1>
+
+        <!-- Field 1: Category -->
+        <div class="panel">
+            <label for="catComboInput">1. Category</label>
+            <div class="combo-wrapper" id="catComboWrapper">
+                <input type="text" id="catComboInput" class="combo-input"
+                       placeholder="Select or type category (Use ↑/↓ & Enter)..."
+                       autocomplete="off"
+                       onfocus="openCombo('cat')"
+                       oninput="filterCombo('cat')"
+                       onkeydown="handleComboKeydown(event, 'cat')">
+                <div class="combo-actions">
+                    <button type="button" id="catClearBtn" class="combo-icon-btn" title="Clear" style="display:none;" onclick="clearCombo('cat')">✕</button>
+                    <button type="button" id="catToggleBtn" class="combo-icon-btn" title="Show list" onclick="toggleCombo('cat')">▼</button>
+                </div>
+                <div id="catDropdown" class="combo-dropdown"></div>
+            </div>
         </div>
 
-        <div class="btn-row">
-          <button type="button" id="exportJsonBtn" class="btn btn-primary">Export JSON</button>
-          <button type="button" id="exportCsvBtn" class="btn">Export CSV</button>
-          <label class="btn" for="importJsonFile" style="margin: 0;">
-            Import JSON Backup
-            <input type="file" id="importJsonFile" accept=".json,application/json" style="display: none;" />
-          </label>
+        <!-- Field 2: Subcategory / Device / Item -->
+        <div class="panel">
+            <label for="subComboInput">2. Subcategory / Device / Item</label>
+            <div class="combo-wrapper" id="subComboWrapper">
+                <input type="text" id="subComboInput" class="combo-input"
+                       placeholder="First select a category..."
+                       autocomplete="off"
+                       disabled
+                       onfocus="openCombo('sub')"
+                       oninput="filterCombo('sub')"
+                       onkeydown="handleComboKeydown(event, 'sub')">
+                <div class="combo-actions">
+                    <button type="button" id="subClearBtn" class="combo-icon-btn" title="Clear" style="display:none;" onclick="clearCombo('sub')">✕</button>
+                    <button type="button" id="subToggleBtn" class="combo-icon-btn" title="Show list" disabled onclick="toggleCombo('sub')">▼</button>
+                </div>
+                <div id="subDropdown" class="combo-dropdown"></div>
+            </div>
         </div>
 
-        <div id="backupStatus" class="status-box"></div>
-      </section>
+        <!-- Token & GitHub Settings Panel (Only visible after PIN 786977 via Top-Right Lock Icon) -->
+        <div id="ghSettingsWrapper" class="panel" style="display: none; padding: 16px 22px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div>
+                    <strong style="color:var(--primary);">Token &amp; Repo Settings</strong>
+                    <span id="ghTokenBadge" style="font-size:12.5px; margin-left:8px; color:var(--success); font-weight:600;"></span>
+                </div>
+                <button type="button" class="btn-outline" onclick="lockTokenPanel()">Lock</button>
+            </div>
+
+            <div id="ghSettingsPanel" class="gh-panel-body" style="display: block;">
+                <div class="gh-config-grid">
+                    <div>
+                        <label for="ghTokenInput" style="font-size:12.5px;">GitHub PAT (Contents: Read &amp; Write)</label>
+                        <input type="password" id="ghTokenInput" placeholder="Paste token to save in browser...">
+                    </div>
+                    <div>
+                        <label for="ghOwnerInput" style="font-size:12.5px;">Owner</label>
+                        <input type="text" id="ghOwnerInput" value="sagar7869">
+                    </div>
+                    <div>
+                        <label for="ghRepoInput" style="font-size:12.5px;">Repository</label>
+                        <input type="text" id="ghRepoInput" value="Material-management">
+                    </div>
+                    <div>
+                        <label for="ghBranchInput" style="font-size:12.5px;">Branch</label>
+                        <input type="text" id="ghBranchInput" value="main">
+                    </div>
+                </div>
+                <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <div style="flex:1; min-width:180px;">
+                        <label for="ghFilePathInput" style="font-size:12.5px;">Target File Path</label>
+                        <input type="text" id="ghFilePathInput" value="index.html">
+                    </div>
+                    <div style="padding-top:18px; display:flex; gap:8px;">
+                        <button type="button" class="btn-secondary" onclick="saveGhConfigFromUi()">Save Token &amp; Settings</button>
+                        <button type="button" class="btn-outline" onclick="clearSavedGhToken()">Clear Token</button>
+                    </div>
+                </div>
+                <div id="ghConfigStatus" class="status-msg"></div>
+            </div>
+        </div>
+
+        <!-- Specifications & Photo Card -->
+        <div id="deviceDetailCard" class="display-card">
+            <h3 id="deviceTitle"></h3>
+
+            <div id="deviceNoteBanner" class="note-banner"></div>
+
+            <div class="detail-layout">
+                <div>
+                    <div class="info-item" style="margin-bottom: 15px;">
+                        <strong>Overview & Details</strong>
+                        <p id="deviceDescription" style="margin: 6px 0 0 0; line-height: 1.5; font-size: 14px;"></p>
+                    </div>
+
+                    <strong>Technical Specifications & Variants:</strong>
+                    <table class="spec-table" id="deviceSpecsTable">
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="photo-box">
+                    <strong style="display:block; margin-bottom:10px;">Device / Material Photo</strong>
+                    <img id="devicePhoto" src="" alt="Device Image" style="display:none;"
+                         onerror="this.style.display='none'; document.getElementById('photoFallback').style.display='block';">
+                    <div id="photoFallback" class="photo-placeholder">
+                        Photo add karne ke liye GitHub repo mein file upload karein:<br>
+                        <code id="expectedPhotoPath"></code>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add New Specification & Direct GitHub Hardcode -->
+            <div class="add-spec-box">
+                <strong style="display:block; margin-bottom:10px; color:var(--primary);">
+                    + Add Information to This Item (Heading & Detail)
+                </strong>
+                <div class="add-spec-grid">
+                    <div>
+                        <label for="newSpecHeading" style="font-size:13px;">Heading</label>
+                        <input type="text" id="newSpecHeading" placeholder="e.g., Pull-out Load / Tolerance / Remark">
+                    </div>
+                    <div>
+                        <label for="newSpecDetail" style="font-size:13px;">Detail</label>
+                        <input type="text" id="newSpecDetail" placeholder="Enter detail value...">
+                    </div>
+                    <button type="button" id="saveAndPushBtn" class="btn-save" onclick="addAndSaveSpecification()">
+                        Save & Push to GitHub
+                    </button>
+                </div>
+                <div id="specSaveStatus" class="status-msg"></div>
+
+                <div style="margin-top:12px;">
+                    <button type="button" class="btn-secondary" onclick="toggleHardcodeSnippet()">
+                        Show Code to Hardcode Saved Specs in JS
+                    </button>
+                </div>
+
+                <div id="hardcodeArea" class="hardcode-area">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                        <span style="font-size:13px; font-weight:bold;">
+                            Copy & paste these lines inside <code>materialDetailsDatabase</code> in your code to hardcode manually:
+                        </span>
+                        <button type="button" class="btn-secondary" onclick="copyHardcodeSnippet()">Copy Code</button>
+                    </div>
+                    <pre id="hardcodeCodeOutput"></pre>
+                </div>
+            </div>
+        </div>
     </div>
-  </main>
 
-  <!-- 6-Digit PIN Modal for Top-Right Lock Button -->
-  <div id="pinModalOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pinModalHeading">
-    <div class="modal-card">
-      <div id="pinModalHeading" class="modal-header">Unlock GitHub Sync</div>
-      <div class="modal-desc">Enter your 6-digit PIN to open GitHub Direct Commit Sync.</div>
-      <div class="field" style="margin-bottom: 4px;">
-        <label for="pinCodeInput">6-Digit PIN</label>
-        <input
-          type="password"
-          id="pinCodeInput"
-          maxlength="6"
-          inputmode="numeric"
-          placeholder="••••••"
-          autocomplete="off"
-        />
-      </div>
-      <div id="pinErrorText" class="modal-err"></div>
-      <div class="btn-row" style="justify-content: flex-end; margin-top: 8px;">
-        <button type="button" id="pinCancelBtn" class="btn">Cancel</button>
-        <button type="button" id="pinSubmitBtn" class="btn btn-primary">Unlock</button>
-      </div>
-    </div>
-  </div>
+    <footer class="app-footer">
+        Developed By Sagar Herole@2026
+    </footer>
+</div>
 
-  <footer class="app-footer">Developed By Sagar Herole@2026</footer>
-
-  <script>
-    // Keep empty in source code; set token via unlocked GitHub Sync panel -> saved in localStorage
+<script>
+    const CUSTOM_SPECS_STORAGE_KEY = "material_management_custom_specs_v1";
+    const GH_CONFIG_STORAGE_KEY = "material_management_gh_config_v1";
+    const TOKEN_UNLOCK_SESSION_KEY = "material_management_token_pin_unlocked";
     const DEFAULT_GH_TOKEN = "";
-    const SYNC_PIN = "786977";
+    const TOKEN_ACCESS_PIN = "786977";
 
-    const KEYS = {
-      SPECS: "mm_sagar7869_specs_v2",
-      CATALOG: "mm_sagar7869_catalog_v2",
-      GH_CONFIG: "mm_sagar7869_gh_config_v2",
-      SESSION_UNLOCK: "mm_sagar7869_sync_unlocked"
-    };
+    let isTokenPanelUnlocked = sessionStorage.getItem(TOKEN_UNLOCK_SESSION_KEY) === "1";
 
-    const INITIAL_CATALOG = {
-      "MMS & Structural Steel": [
-        "Column",
-        "Rafter",
-        "Purlin",
-        "Bracing",
-        "Base Plate"
-      ],
-      "Fasteners & Washers": [
-        "SS304 Nut-Bolt",
-        "HDG Plate Washer 45x20x4.0",
-        "HDG Plate Washer 45x28x4.0",
-        "Spring & Plain Washer"
-      ],
-      "Earthing & Lightning Protection": [
-        "Earthing Strip (GI / Copper)",
-        "Chemical Earthing Electrode",
-        "Lightning Arrester (ESE / Franklin)",
-        "Earth Pit Chamber"
-      ],
-      "DC & AC Electrical Accessories": [
-        "MC4 Connectors",
-        "Solar DC Cable",
-        "ACDB / DCDB Hardware",
-        "Cable Ties & Lugs"
-      ],
-      "Solar PV Modules & Kitting": [
-        "PV Module Pallet",
-        "Mid & End Clamps",
-        "Dispatch Verification Kit"
-      ]
-    };
+    // --- TOP-RIGHT LOCK ICON & PIN (786977) ---
+    function syncLockIconState() {
+        const btn = document.getElementById("topLockIconBtn");
+        const glyph = document.getElementById("topLockGlyph");
+        const text = document.getElementById("topLockText");
+        const wrapper = document.getElementById("ghSettingsWrapper");
 
-    let specsList = [];
-    let catalogMap = {};
-    let editingSpecId = null;
-    let isSyncUnlocked = sessionStorage.getItem(KEYS.SESSION_UNLOCK) === "1";
-
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function showBanner(el, message, type = "ok") {
-      if (!el) return;
-      el.textContent = message;
-      el.className = `status-box show ${type}`;
-    }
-
-    function hideBanner(el) {
-      if (!el) return;
-      el.className = "status-box";
-      el.textContent = "";
-    }
-
-    function loadInitialState() {
-      try {
-        const rawSpecs = localStorage.getItem(KEYS.SPECS);
-        specsList = rawSpecs ? JSON.parse(rawSpecs) : [];
-        if (!Array.isArray(specsList)) specsList = [];
-      } catch {
-        specsList = [];
-      }
-
-      try {
-        const rawCatalog = localStorage.getItem(KEYS.CATALOG);
-        catalogMap = rawCatalog ? JSON.parse(rawCatalog) : structuredClone(INITIAL_CATALOG);
-        if (!catalogMap || typeof catalogMap !== "object") {
-          catalogMap = structuredClone(INITIAL_CATALOG);
+        if (isTokenPanelUnlocked) {
+            btn.classList.add("unlocked");
+            glyph.innerText = "🔓";
+            text.innerText = "Unlocked";
+            wrapper.style.display = "block";
+        } else {
+            btn.classList.remove("unlocked");
+            glyph.innerText = "🔒";
+            text.innerText = "Token";
+            wrapper.style.display = "none";
         }
-      } catch {
-        catalogMap = structuredClone(INITIAL_CATALOG);
-      }
     }
 
-    function persistSpecs() {
-      localStorage.setItem(KEYS.SPECS, JSON.stringify(specsList));
+    function handleTopLockClick() {
+        if (isTokenPanelUnlocked) {
+            lockTokenPanel();
+        } else {
+            openTokenPinModal();
+        }
     }
 
-    function persistCatalog() {
-      localStorage.setItem(KEYS.CATALOG, JSON.stringify(catalogMap));
+    function lockTokenPanel() {
+        isTokenPanelUnlocked = false;
+        sessionStorage.removeItem(TOKEN_UNLOCK_SESSION_KEY);
+        syncLockIconState();
     }
 
-    function getGhConfig() {
-      const defaults = {
-        owner: "sagar7869",
-        repo: "Material-management",
-        branch: "main",
-        path: "index.html",
-        commitMessage: "Update Material-management via web UI",
-        token: DEFAULT_GH_TOKEN
-      };
-      try {
-        const raw = localStorage.getItem(KEYS.GH_CONFIG);
-        return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
-      } catch {
-        return defaults;
-      }
-    }
-
-    function saveGhConfig(cfg) {
-      localStorage.setItem(KEYS.GH_CONFIG, JSON.stringify(cfg));
-    }
-
-    /* Top-Right Lock + PIN (786977) Modal */
-    function renderLockState() {
-      const lockBtn = document.getElementById("topLockBtn");
-      const lockIcon = document.getElementById("lockIcon");
-      const lockText = document.getElementById("lockText");
-      const syncPanel = document.getElementById("ghSyncPanel");
-      const kpiSyncState = document.getElementById("kpiSyncState");
-
-      if (isSyncUnlocked) {
-        lockBtn.classList.add("unlocked");
-        lockIcon.textContent = "🔓";
-        lockText.textContent = "Sync Unlocked";
-        syncPanel.classList.add("unlocked-visible");
-        kpiSyncState.textContent = "Unlocked";
-        kpiSyncState.style.color = "var(--success-text)";
-      } else {
-        lockBtn.classList.remove("unlocked");
-        lockIcon.textContent = "🔒";
-        lockText.textContent = "Sync Locked";
-        syncPanel.classList.remove("unlocked-visible");
-        kpiSyncState.textContent = "Locked";
-        kpiSyncState.style.color = "var(--text)";
-      }
-    }
-
-    function openPinDialog() {
-      const overlay = document.getElementById("pinModalOverlay");
-      const input = document.getElementById("pinCodeInput");
-      const err = document.getElementById("pinErrorText");
-      err.textContent = "";
-      input.value = "";
-      overlay.classList.add("open");
-      setTimeout(() => input.focus(), 25);
-    }
-
-    function closePinDialog() {
-      document.getElementById("pinModalOverlay").classList.remove("open");
-    }
-
-    function verifyPinAndUnlock() {
-      const input = document.getElementById("pinCodeInput");
-      const err = document.getElementById("pinErrorText");
-      const entered = input.value.trim();
-
-      if (entered === SYNC_PIN) {
-        isSyncUnlocked = true;
-        sessionStorage.setItem(KEYS.SESSION_UNLOCK, "1");
-        closePinDialog();
-        renderLockState();
-      } else {
-        err.textContent = "Galat PIN hai. Kripya sahi 6-digit PIN dalein.";
+    function openTokenPinModal() {
+        const modal = document.getElementById("tokenPinModal");
+        const input = document.getElementById("tokenPinInput");
+        const err = document.getElementById("tokenPinError");
+        err.innerText = "";
         input.value = "";
-        input.focus();
-      }
+        modal.classList.add("open");
+        setTimeout(() => input.focus(), 20);
     }
 
-    /* Searchable Combo-Box with ArrowUp, ArrowDown, Enter, Escape */
-    function bindSearchableCombo(inputEl, listEl, optionsProvider, onSelectCallback) {
-      let activeIdx = -1;
-      let filtered = [];
+    function closeTokenPinModal() {
+        document.getElementById("tokenPinModal").classList.remove("open");
+        document.getElementById("tokenPinError").innerText = "";
+    }
 
-      function openAndFilter() {
-        const q = inputEl.value.trim().toLowerCase();
-        const allOptions = optionsProvider();
-        filtered = q
-          ? allOptions.filter((item) => item.toLowerCase().includes(q))
-          : allOptions.slice();
+    function verifyTokenPin() {
+        const input = document.getElementById("tokenPinInput");
+        const err = document.getElementById("tokenPinError");
+        const entered = input.value.trim();
 
-        listEl.innerHTML = "";
-        activeIdx = -1;
-
-        if (!filtered.length) {
-          listEl.innerHTML = `<div class="combo-empty">No matching options (custom text allowed)</div>`;
-          listEl.classList.add("open");
-          return;
+        if (entered === TOKEN_ACCESS_PIN) {
+            isTokenPanelUnlocked = true;
+            sessionStorage.setItem(TOKEN_UNLOCK_SESSION_KEY, "1");
+            closeTokenPinModal();
+            syncLockIconState();
+        } else {
+            err.innerText = "Galat PIN hai.";
+            input.value = "";
+            input.focus();
         }
+    }
 
-        filtered.forEach((opt, index) => {
-          const row = document.createElement("div");
-          row.className = "combo-option";
-          row.setAttribute("role", "option");
-          row.textContent = opt;
-          row.addEventListener("mousedown", (e) => {
+    function handlePinKeydown(e) {
+        if (e.key === "Enter") {
             e.preventDefault();
-            chooseIndex(index);
-          });
-          listEl.appendChild(row);
-        });
-
-        listEl.classList.add("open");
-      }
-
-      function setHighlight(idx) {
-        const nodes = listEl.querySelectorAll(".combo-option");
-        nodes.forEach((el, i) => el.classList.toggle("active", i === idx));
-        activeIdx = idx;
-        if (idx >= 0 && nodes[idx]) {
-          nodes[idx].scrollIntoView({ block: "nearest" });
-        }
-      }
-
-      function chooseIndex(idx) {
-        if (idx < 0 || idx >= filtered.length) return;
-        const selectedVal = filtered[idx];
-        inputEl.value = selectedVal;
-        listEl.classList.remove("open");
-        if (typeof onSelectCallback === "function") {
-          onSelectCallback(selectedVal);
-        }
-      }
-
-      inputEl.addEventListener("focus", openAndFilter);
-      inputEl.addEventListener("input", openAndFilter);
-      inputEl.addEventListener("blur", () => {
-        setTimeout(() => listEl.classList.remove("open"), 130);
-      });
-
-      inputEl.addEventListener("keydown", (e) => {
-        const isOpen = listEl.classList.contains("open");
-        if (e.key === "ArrowDown") {
-          e.preventDefault();
-          if (!isOpen) {
-            openAndFilter();
-            if (filtered.length) setHighlight(0);
-          } else if (filtered.length) {
-            setHighlight((activeIdx + 1) % filtered.length);
-          }
-        } else if (e.key === "ArrowUp") {
-          e.preventDefault();
-          if (isOpen && filtered.length) {
-            setHighlight((activeIdx - 1 + filtered.length) % filtered.length);
-          }
-        } else if (e.key === "Enter") {
-          if (isOpen && activeIdx >= 0) {
-            e.preventDefault();
-            chooseIndex(activeIdx);
-          }
+            verifyTokenPin();
         } else if (e.key === "Escape") {
-          listEl.classList.remove("open");
+            e.preventDefault();
+            closeTokenPinModal();
         }
-      });
     }
 
-    function getCategoryNames() {
-      const fromCatalog = Object.keys(catalogMap);
-      const fromSpecs = specsList.map((s) => s.category).filter(Boolean);
-      return Array.from(new Set([...fromCatalog, ...fromSpecs]));
-    }
-
-    function getItemNamesForCategory(categoryName) {
-      const catKey = Object.keys(catalogMap).find(
-        (k) => k.toLowerCase() === String(categoryName || "").trim().toLowerCase()
-      );
-      const fromCatalog = catKey ? catalogMap[catKey] || [] : Object.values(catalogMap).flat();
-      const fromSpecs = specsList
-        .filter((s) => !categoryName || s.category.toLowerCase() === categoryName.toLowerCase())
-        .map((s) => s.item)
-        .filter(Boolean);
-      return Array.from(new Set([...fromCatalog, ...fromSpecs]));
-    }
-
-    /* Dropdowns, KPIs & Table Rendering */
-    function refreshSelectControls() {
-      const categories = getCategoryNames();
-
-      const catFilterEl = document.getElementById("tableCategoryFilter");
-      const currentFilter = catFilterEl.value;
-      catFilterEl.innerHTML = `<option value="">All Categories</option>` +
-        categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-      catFilterEl.value = categories.includes(currentFilter) ? currentFilter : "";
-
-      const targetCatEl = document.getElementById("targetCategoryForItem");
-      const currentTarget = targetCatEl.value;
-      targetCatEl.innerHTML = categories
-        .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
-        .join("");
-      if (currentTarget && categories.includes(currentTarget)) {
-        targetCatEl.value = currentTarget;
-      }
-    }
-
-    function refreshKpis() {
-      const categories = getCategoryNames();
-      const uniqueItems = new Set([
-        ...Object.values(catalogMap).flat(),
-        ...specsList.map((s) => s.item).filter(Boolean)
-      ]);
-      document.getElementById("kpiTotalSpecs").textContent = String(specsList.length);
-      document.getElementById("kpiCategories").textContent = String(categories.length);
-      document.getElementById("kpiItems").textContent = String(uniqueItems.size);
-    }
-
-    function renderSpecsTable() {
-      const tbody = document.getElementById("specsTableBody");
-      const searchQ = document.getElementById("tableSearchInput").value.trim().toLowerCase();
-      const catFilter = document.getElementById("tableCategoryFilter").value;
-
-      const filteredRows = specsList.filter((row) => {
-        const matchesCat = !catFilter || row.category === catFilter;
-        if (!matchesCat) return false;
-        if (!searchQ) return true;
-        const hay = `${row.category} ${row.item} ${row.heading} ${row.value} ${row.vendor} ${row.notes}`.toLowerCase();
-        return hay.includes(searchQ);
-      });
-
-      if (!filteredRows.length) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="8" style="text-align: center; color: var(--muted); padding: 18px;">
-              No matching material specifications found.
-            </td>
-          </tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filteredRows
-        .map((row, idx) => `
-          <tr>
-            <td>${idx + 1}</td>
-            <td><strong>${escapeHtml(row.category)}</strong></td>
-            <td>${escapeHtml(row.item)}</td>
-            <td>${escapeHtml(row.heading)}</td>
-            <td>${escapeHtml(row.value || "-")}</td>
-            <td>${escapeHtml(row.vendor || "-")}</td>
-            <td>${escapeHtml(row.notes || "-")}</td>
-            <td style="white-space: nowrap;">
-              <button type="button" class="btn btn-sm" onclick="editSpecById('${escapeHtml(row.id)}')">Edit</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="deleteSpecById('${escapeHtml(row.id)}')">Delete</button>
-            </td>
-          </tr>`)
-        .join("");
-    }
-
-    window.editSpecById = function (id) {
-      const target = specsList.find((r) => r.id === id);
-      if (!target) return;
-      editingSpecId = target.id;
-      document.getElementById("categoryComboInput").value = target.category;
-      document.getElementById("itemComboInput").value = target.item;
-      document.getElementById("specHeadingInput").value = target.heading;
-      document.getElementById("specValueInput").value = target.value || "";
-      document.getElementById("specVendorInput").value = target.vendor || "";
-      document.getElementById("specNotesInput").value = target.notes || "";
-      document.getElementById("saveSpecBtn").textContent = "Update Specification";
-      showBanner(
-        document.getElementById("specFormStatus"),
-        `Editing "${target.heading}" (${target.item}). Click "Update Specification" to save changes.`,
-        "warn"
-      );
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
-    window.deleteSpecById = function (id) {
-      specsList = specsList.filter((r) => r.id !== id);
-      if (editingSpecId === id) {
-        resetSpecForm();
-      }
-      persistSpecs();
-      refreshSelectControls();
-      refreshKpis();
-      renderSpecsTable();
-    };
-
-    function resetSpecForm() {
-      editingSpecId = null;
-      document.getElementById("categoryComboInput").value = "";
-      document.getElementById("itemComboInput").value = "";
-      document.getElementById("specHeadingInput").value = "";
-      document.getElementById("specValueInput").value = "";
-      document.getElementById("specVendorInput").value = "";
-      document.getElementById("specNotesInput").value = "";
-      document.getElementById("saveSpecBtn").textContent = "Save Specification";
-    }
-
-    /* GitHub Contents REST API Direct Commit */
-    function toBase64Utf8(text) {
-      const utf8Bytes = new TextEncoder().encode(text);
-      let binary = "";
-      for (let i = 0; i < utf8Bytes.length; i++) {
-        binary += String.fromCharCode(utf8Bytes[i]);
-      }
-      return btoa(binary);
-    }
-
-    function buildSanitizedHtmlForCommit() {
-      const docClone = document.documentElement.cloneNode(true);
-
-      // Ensure lock state is clean and token input has no hardcoded value attribute
-      const panelClone = docClone.querySelector("#ghSyncPanel");
-      if (panelClone) {
-        panelClone.classList.remove("unlocked-visible");
-        panelClone.style.display = "none";
-      }
-      const lockBtnClone = docClone.querySelector("#topLockBtn");
-      if (lockBtnClone) lockBtnClone.classList.remove("unlocked");
-      const lockIconClone = docClone.querySelector("#lockIcon");
-      if (lockIconClone) lockIconClone.textContent = "🔒";
-      const lockTextClone = docClone.querySelector("#lockText");
-      if (lockTextClone) lockTextClone.textContent = "Sync Locked";
-
-      const modalClone = docClone.querySelector("#pinModalOverlay");
-      if (modalClone) modalClone.classList.remove("open");
-
-      const tokenInputClone = docClone.querySelector("#ghTokenInput");
-      if (tokenInputClone) {
-        tokenInputClone.removeAttribute("value");
-        tokenInputClone.value = "";
-      }
-
-      const statusClone = docClone.querySelector("#ghSyncStatus");
-      if (statusClone) {
-        statusClone.className = "status-box";
-        statusClone.textContent = "";
-      }
-
-      return "<!DOCTYPE html>\n" + docClone.outerHTML;
-    }
-
-    function readGhFormValues() {
-      return {
-        owner: document.getElementById("ghOwner").value.trim(),
-        repo: document.getElementById("ghRepo").value.trim(),
-        branch: document.getElementById("ghBranch").value.trim() || "main",
-        path: document.getElementById("ghPath").value.trim() || "index.html",
-        commitMessage:
-          document.getElementById("ghCommitMsg").value.trim() ||
-          "Update Material-management via web UI",
-        token: document.getElementById("ghTokenInput").value.trim()
-      };
-    }
-
-    async function pushToGitHubRepo() {
-      const statusEl = document.getElementById("ghSyncStatus");
-      const cfg = readGhFormValues();
-      saveGhConfig(cfg);
-
-      if (!cfg.owner || !cfg.repo) {
-        showBanner(statusEl, "GitHub Owner aur Repository Name zaroori hain.", "err");
-        return;
-      }
-      if (!cfg.token) {
-        showBanner(statusEl, "Fine-grained GitHub PAT enter karein (Contents: Read & Write).", "err");
-        return;
-      }
-
-      const endpoint = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodeURIComponent(cfg.path)}`;
-      const headers = {
-        Authorization: `Bearer ${cfg.token}`,
-        Accept: "application/vnd.github+json"
-      };
-
-      try {
-        showBanner(statusEl, "Fetching file metadata & SHA from GitHub...", "warn");
-        const getResp = await fetch(`${endpoint}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
-        if (!getResp.ok) {
-          const errJson = await getResp.json().catch(() => ({}));
-          throw new Error(errJson.message || `GET failed with HTTP ${getResp.status}`);
+    // --- GITHUB CONFIG HELPERS ---
+    function getGhConfig() {
+        let saved = {};
+        try {
+            saved = JSON.parse(localStorage.getItem(GH_CONFIG_STORAGE_KEY) || "{}");
+        } catch (e) {
+            saved = {};
         }
-        const currentFile = await getResp.json();
-
-        const htmlPayload = buildSanitizedHtmlForCommit();
-        const putResp = await fetch(endpoint, {
-          method: "PUT",
-          headers: {
-            ...headers,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            message: cfg.commitMessage,
-            content: toBase64Utf8(htmlPayload),
-            sha: currentFile.sha,
-            branch: cfg.branch
-          })
-        });
-
-        if (!putResp.ok) {
-          const errJson = await putResp.json().catch(() => ({}));
-          throw new Error(errJson.message || `PUT failed with HTTP ${putResp.status}`);
-        }
-
-        const commitData = await putResp.json();
-        const shaShort = (commitData.commit?.sha || "").slice(0, 7);
-        showBanner(
-          statusEl,
-          `Successfully committed to ${cfg.owner}/${cfg.repo} (${cfg.branch}:${cfg.path})\nCommit SHA: ${shaShort || "OK"}`,
-          "ok"
-        );
-      } catch (err) {
-        showBanner(statusEl, `GitHub Push Failed: ${err.message}`, "err");
-      }
-    }
-
-    /* Tabs, Backup & Event Listeners */
-    function initTabs() {
-      const tabBtns = document.querySelectorAll(".tab-btn");
-      const tabPanes = document.querySelectorAll(".tab-pane");
-      tabBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const targetId = btn.dataset.tab;
-          tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
-          tabPanes.forEach((p) => p.classList.toggle("active", p.id === targetId));
-        });
-      });
-    }
-
-    function downloadFile(filename, mimeType, content) {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    }
-
-    function toCsvCell(val) {
-      const str = String(val ?? "");
-      return `"${str.replace(/"/g, '""')}"`;
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      loadInitialState();
-      renderLockState();
-      initTabs();
-
-      const ghCfg = getGhConfig();
-      document.getElementById("ghOwner").value = ghCfg.owner;
-      document.getElementById("ghRepo").value = ghCfg.repo;
-      document.getElementById("ghBranch").value = ghCfg.branch;
-      document.getElementById("ghPath").value = ghCfg.path;
-      document.getElementById("ghCommitMsg").value = ghCfg.commitMessage;
-      document.getElementById("ghTokenInput").value = ghCfg.token;
-
-      const catInput = document.getElementById("categoryComboInput");
-      const catList = document.getElementById("categoryComboList");
-      const itemInput = document.getElementById("itemComboInput");
-      const itemList = document.getElementById("itemComboList");
-
-      bindSearchableCombo(catInput, catList, getCategoryNames, () => {
-        itemInput.value = "";
-      });
-      bindSearchableCombo(itemInput, itemList, () =>
-        getItemNamesForCategory(catInput.value.trim())
-      );
-
-      // Lock & PIN Modal events
-      document.getElementById("topLockBtn").addEventListener("click", () => {
-        if (isSyncUnlocked) {
-          isSyncUnlocked = false;
-          sessionStorage.removeItem(KEYS.SESSION_UNLOCK);
-          renderLockState();
-        } else {
-          openPinDialog();
-        }
-      });
-
-      document.getElementById("lockPanelBtn").addEventListener("click", () => {
-        isSyncUnlocked = false;
-        sessionStorage.removeItem(KEYS.SESSION_UNLOCK);
-        renderLockState();
-      });
-
-      document.getElementById("pinCancelBtn").addEventListener("click", closePinDialog);
-      document.getElementById("pinSubmitBtn").addEventListener("click", verifyPinAndUnlock);
-      document.getElementById("pinCodeInput").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") verifyPinAndUnlock();
-        if (e.key === "Escape") closePinDialog();
-      });
-
-      // GitHub Sync actions
-      document.getElementById("saveGhConfigBtn").addEventListener("click", () => {
-        saveGhConfig(readGhFormValues());
-        showBanner(
-          document.getElementById("ghSyncStatus"),
-          "GitHub settings & token saved in browser localStorage.",
-          "ok"
-        );
-      });
-
-      document.getElementById("clearGhTokenBtn").addEventListener("click", () => {
-        const cfg = readGhFormValues();
-        cfg.token = "";
-        document.getElementById("ghTokenInput").value = "";
-        saveGhConfig(cfg);
-        showBanner(
-          document.getElementById("ghSyncStatus"),
-          "Saved token cleared from browser localStorage.",
-          "warn"
-        );
-      });
-
-      document.getElementById("pushToGithubBtn").addEventListener("click", pushToGitHubRepo);
-
-      // Specification Save / Update
-      document.getElementById("saveSpecBtn").addEventListener("click", () => {
-        const statusEl = document.getElementById("specFormStatus");
-        const category = catInput.value.trim();
-        const item = itemInput.value.trim();
-        const heading = document.getElementById("specHeadingInput").value.trim();
-        const value = document.getElementById("specValueInput").value.trim();
-        const vendor = document.getElementById("specVendorInput").value.trim();
-        const notes = document.getElementById("specNotesInput").value.trim();
-
-        if (!category || !item || !heading) {
-          showBanner(statusEl, "Category, Item, aur Specification Heading zaroori hain.", "err");
-          return;
-        }
-
-        if (!catalogMap[category]) {
-          catalogMap[category] = [];
-        }
-        if (!catalogMap[category].includes(item)) {
-          catalogMap[category].push(item);
-        }
-        persistCatalog();
-
-        if (editingSpecId) {
-          specsList = specsList.map((r) =>
-            r.id === editingSpecId
-              ? { ...r, category, item, heading, value, vendor, notes, updatedAt: new Date().toISOString() }
-              : r
-          );
-          showBanner(statusEl, "Specification update ho gayi.", "ok");
-        } else {
-          specsList.unshift({
-            id: `spec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-            category,
-            item,
-            heading,
-            value,
-            vendor,
-            notes,
-            createdAt: new Date().toISOString()
-          });
-          showBanner(statusEl, "New specification save ho gayi.", "ok");
-        }
-
-        persistSpecs();
-        resetSpecForm();
-        refreshSelectControls();
-        refreshKpis();
-        renderSpecsTable();
-      });
-
-      document.getElementById("resetSpecFormBtn").addEventListener("click", () => {
-        resetSpecForm();
-        hideBanner(document.getElementById("specFormStatus"));
-      });
-
-      // Search & Category filter
-      document.getElementById("tableSearchInput").addEventListener("input", renderSpecsTable);
-      document.getElementById("tableCategoryFilter").addEventListener("change", renderSpecsTable);
-
-      // Custom Category & Item addition
-      document.getElementById("addCategoryBtn").addEventListener("click", () => {
-        const catStatus = document.getElementById("catalogStatus");
-        const newCat = document.getElementById("newCategoryName").value.trim();
-        if (!newCat) {
-          showBanner(catStatus, "Category name likhein.", "err");
-          return;
-        }
-        if (!catalogMap[newCat]) {
-          catalogMap[newCat] = [];
-          persistCatalog();
-        }
-        document.getElementById("newCategoryName").value = "";
-        refreshSelectControls();
-        refreshKpis();
-        showBanner(catStatus, `Category "${newCat}" add ho gayi.`, "ok");
-      });
-
-      document.getElementById("addItemBtn").addEventListener("click", () => {
-        const catStatus = document.getElementById("catalogStatus");
-        const selectedCat = document.getElementById("targetCategoryForItem").value;
-        const newItem = document.getElementById("newItemName").value.trim();
-        if (!selectedCat || !newItem) {
-          showBanner(catStatus, "Category chunein aur Item name likhein.", "err");
-          return;
-        }
-        if (!catalogMap[selectedCat]) catalogMap[selectedCat] = [];
-        if (!catalogMap[selectedCat].includes(newItem)) {
-          catalogMap[selectedCat].push(newItem);
-          persistCatalog();
-        }
-        document.getElementById("newItemName").value = "";
-        refreshSelectControls();
-        refreshKpis();
-        showBanner(catStatus, `Item "${newItem}" category "${selectedCat}" mein add ho gaya.`, "ok");
-      });
-
-      // Backup & Export
-      document.getElementById("exportJsonBtn").addEventListener("click", () => {
-        const payload = JSON.stringify(
-          { exportedAt: new Date().toISOString(), catalog: catalogMap, specifications: specsList },
-          null,
-          2
-        );
-        downloadFile("material-management-backup.json", "application/json", payload);
-        showBanner(document.getElementById("backupStatus"), "JSON backup download ho gaya.", "ok");
-      });
-
-      document.getElementById("exportCsvBtn").addEventListener("click", () => {
-        const headers = ["Category", "Item", "Heading", "Value", "Vendor", "Notes", "CreatedAt"];
-        const lines = [headers.map(toCsvCell).join(",")];
-        specsList.forEach((r) => {
-          lines.push(
-            [r.category, r.item, r.heading, r.value, r.vendor, r.notes, r.createdAt]
-              .map(toCsvCell)
-              .join(",")
-          );
-        });
-        downloadFile("material-specifications.csv", "text/csv;charset=utf-8;", lines.join("\n"));
-        showBanner(document.getElementById("backupStatus"), "CSV file download ho gayi.", "ok");
-      });
-
-      document.getElementById("importJsonFile").addEventListener("change", (e) => {
-        const file = e.target.files?.[0];
-        const bStatus = document.getElementById("backupStatus");
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result || "{}"));
-            if (Array.isArray(parsed.specifications)) {
-              specsList = parsed.specifications;
-              persistSpecs();
-            }
-            if (parsed.catalog && typeof parsed.catalog === "object") {
-              catalogMap = parsed.catalog;
-              persistCatalog();
-            }
-            refreshSelectControls();
-            refreshKpis();
-            renderSpecsTable();
-            showBanner(bStatus, "JSON backup successfully restore ho gaya.", "ok");
-          } catch {
-            showBanner(bStatus, "Invalid JSON backup file.", "err");
-          }
-          e.target.value = "";
+        return {
+            token: (saved.token !== undefined ? saved.token : DEFAULT_GH_TOKEN).trim(),
+            owner: (saved.owner || "sagar7869").trim(),
+            repo: (saved.repo || "Material-management").trim(),
+            branch: (saved.branch || "main").trim(),
+            path: (saved.path || "index.html").trim()
         };
-        reader.readAsText(file);
-      });
+    }
 
-      refreshSelectControls();
-      refreshKpis();
-      renderSpecsTable();
+    function initGhConfigUi() {
+        const cfg = getGhConfig();
+        document.getElementById("ghTokenInput").value = cfg.token;
+        document.getElementById("ghOwnerInput").value = cfg.owner;
+        document.getElementById("ghRepoInput").value = cfg.repo;
+        document.getElementById("ghBranchInput").value = cfg.branch;
+        document.getElementById("ghFilePathInput").value = cfg.path;
+        updateGhBadge(cfg);
+    }
+
+    function updateGhBadge(cfg) {
+        const badge = document.getElementById("ghTokenBadge");
+        if (cfg.token) {
+            badge.style.color = "#27ae60";
+            badge.innerText = `• Connected (${cfg.owner}/${cfg.repo} @ ${cfg.branch})`;
+        } else {
+            badge.style.color = "#e67e22";
+            badge.innerText = "• Token not set (Local save only)";
+        }
+    }
+
+    function saveGhConfigFromUi() {
+        const cfg = {
+            token: document.getElementById("ghTokenInput").value.trim(),
+            owner: document.getElementById("ghOwnerInput").value.trim() || "sagar7869",
+            repo: document.getElementById("ghRepoInput").value.trim() || "Material-management",
+            branch: document.getElementById("ghBranchInput").value.trim() || "main",
+            path: document.getElementById("ghFilePathInput").value.trim() || "index.html"
+        };
+        localStorage.setItem(GH_CONFIG_STORAGE_KEY, JSON.stringify(cfg));
+        updateGhBadge(cfg);
+        const st = document.getElementById("ghConfigStatus");
+        st.style.color = "#27ae60";
+        st.innerText = "Token & settings saved in browser.";
+    }
+
+    function clearSavedGhToken() {
+        const cfg = getGhConfig();
+        cfg.token = "";
+        localStorage.setItem(GH_CONFIG_STORAGE_KEY, JSON.stringify(cfg));
+        document.getElementById("ghTokenInput").value = "";
+        updateGhBadge(cfg);
+        const st = document.getElementById("ghConfigStatus");
+        st.style.color = "#7d5a00";
+        st.innerText = "Token cleared.";
+    }
+
+    // UTF-8 safe base64 encode/decode for GitHub Contents API
+    function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) {
+            bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+        const clean = b64.replace(/\n/g, "");
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+    }
+
+    // Hardcode new spec entry inside index.html source under materialDetailsDatabase
+    function hardcodeSpecInHtmlSource(sourceHtml, category, subcategory, heading, detail) {
+        const catMarker = `"${category}": {`;
+        const catIdx = sourceHtml.indexOf(catMarker);
+        if (catIdx === -1) {
+            return { ok: false, reason: `Category "${category}" not found in file.` };
+        }
+
+        const subMarker = `"${subcategory}": {`;
+        const subIdx = sourceHtml.indexOf(subMarker, catIdx);
+        if (subIdx === -1) {
+            return { ok: false, reason: `Subcategory/Item "${subcategory}" not found in file.` };
+        }
+
+        const specsMarker = `"specs": {`;
+        const specsIdx = sourceHtml.indexOf(specsMarker, subIdx);
+        if (specsIdx === -1) {
+            return { ok: false, reason: `"specs" block not found for "${subcategory}".` };
+        }
+
+        const openBraceIdx = specsIdx + specsMarker.length - 1;
+        let depth = 0;
+        let closeBraceIdx = -1;
+
+        for (let i = openBraceIdx; i < sourceHtml.length; i++) {
+            const ch = sourceHtml[i];
+            if (ch === "{") depth++;
+            else if (ch === "}") {
+                depth--;
+                if (depth === 0) {
+                    closeBraceIdx = i;
+                    break;
+                }
+            }
+        }
+
+        if (closeBraceIdx === -1) {
+            return { ok: false, reason: `Could not locate closing brace of "specs".` };
+        }
+
+        const beforeClose = sourceHtml.slice(openBraceIdx + 1, closeBraceIdx);
+        const trimmedBefore = beforeClose.trimEnd();
+        const needsComma = trimmedBefore.length > 0 && !trimmedBefore.endsWith(",");
+        const newEntryLine = `${needsComma ? "," : ""}\n                    ${JSON.stringify(heading)}: ${JSON.stringify(detail)}`;
+
+        let insertPos = closeBraceIdx;
+        while (insertPos > openBraceIdx + 1 && (sourceHtml[insertPos - 1] === " " || sourceHtml[insertPos - 1] === "\t")) {
+            insertPos--;
+        }
+
+        const updatedHtml = sourceHtml.slice(0, insertPos) + newEntryLine + "\n                " + sourceHtml.slice(closeBraceIdx);
+        return { ok: true, html: updatedHtml };
+    }
+
+    async function pushSpecToGitHub(category, subcategory, heading, detail) {
+        const cfg = getGhConfig();
+        if (!cfg.token) {
+            return { ok: false, message: "Saved locally. Unlock top-right lock icon to add GitHub PAT." };
+        }
+
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}`;
+        const headers = {
+            "Authorization": `Bearer ${cfg.token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+        };
+
+        const getRes = await fetch(apiUrl, { headers });
+        if (!getRes.ok) {
+            const errData = await getRes.json().catch(() => ({}));
+            return { ok: false, message: `GitHub read failed (${getRes.status}): ${errData.message || getRes.statusText}` };
+        }
+
+        const fileData = await getRes.json();
+        const currentContent = base64ToUtf8(fileData.content);
+
+        if (currentContent.includes(`${JSON.stringify(heading)}: ${JSON.stringify(detail)}`)) {
+            return { ok: true, message: "Saved & already hardcoded in GitHub file." };
+        }
+
+        const hardcoded = hardcodeSpecInHtmlSource(currentContent, category, subcategory, heading, detail);
+        if (!hardcoded.ok) {
+            return { ok: false, message: `Saved locally, but auto-hardcode skipped: ${hardcoded.reason}` };
+        }
+
+        const putUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}`;
+        const putRes = await fetch(putUrl, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify({
+                message: `Add spec "${heading}" to ${subcategory}`,
+                content: utf8ToBase64(hardcoded.html),
+                sha: fileData.sha,
+                branch: cfg.branch
+            })
+        });
+
+        if (!putRes.ok) {
+            const errData = await putRes.json().catch(() => ({}));
+            return { ok: false, message: `GitHub commit failed (${putRes.status}): ${errData.message || putRes.statusText}` };
+        }
+
+        removeCustomSpecFromStorage(category, subcategory, heading);
+        return { ok: true, message: `Saved & permanently hardcoded into ${cfg.owner}/${cfg.repo} (${cfg.branch})!` };
+    }
+
+    // --- TAB SWITCHER ---
+    function switchTab(tabId, btnId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        document.getElementById(btnId).classList.add('active');
+    }
+
+    // --- EXISTING QC DATABASE ---
+    const materialsDatabase = {
+        "inv": { name: "ELECTRICAL: Inverter", sampling: "20/100", maxDefects: null, checks: "1) Check box packing for damage and batch no. marking\n2) Verify quantity\n3) Inspect for missing parts or damage\n4) Check all connectors (AC/DC) for damage\n5) Check locking arrangement\n6) Inspect mounting bracket for damage/corrosion\n7) Verify physical dimensions\n8) Check earthing point connection\n9) Inspect cooling fans and ventilation\n10) Verify display functionality\n11) Check for loose components internally\n12) Verify IP protection rating\n13) Check packaging weight\n14) Verify manual and documentation availability" },
+        "dcdb": { name: "ELECTRICAL: ACDB/DCDB Box", sampling: "10/100", maxDefects: 1, checks: "1) Documentation: Review as-built drawings\n2) Exterior Condition: Check for scratches, physical cracks, and physical dents\n3) Accessibility and Clearance: Components inside box must be easily accessible\n4) Labeling and Identification: Components must be properly labeled with ratings\n5) Cable Connections & Terminations: Inspect for damage, fraying, or loose connections\n6) MCB and SPD: Check condition of MCB or SPD within the box\n7) Wiring and Insulation: Inspect internal wiring for loose connections or exposed wires\n8) Environmental Factors: Ensure box is appropriately sealed" },
+        "opt": { name: "ELECTRICAL: Optimizer", sampling: "32/100", maxDefects: null, checks: "1) Optimizer Box Packing: Verify box packing, batch no. marking, and quantity\n2) OEM Tag / Label: Verify OEM Tag is clearly visible and not removing\n3) MC4 Connector: Check cross mating, pin crimping, sleeve cover tightness, damage, and IP67 protection\n4) Cable: Verify no joint in wiring, insulation color (Red/Black), TUV Spec, and damage\n5) Optimizer Mounting bracket: Verify bend, corrosion, hole size (29.8*8.2mm), thickness (2.0mm), and dimensions\n6) Heat Sink: Check fin bend, width, height, and number of fins\n7) Hardware: Verify fastener Screw/bolt availability, size (5/16 inch, 1/4 inch), and SST star washer\n8) Certificate: Check Test Certificate and warranty card\n9) Symbol information: Verify Electronic waste, Hot Caution sign, and Double insulation" },
+        "met": { name: "ELECTRICAL: Meter Box", sampling: "10/100", maxDefects: 1, checks: "1) Material: Verify MS, FRP, or Polycarbonate as per specs.\n2) Thickness: Check wall thickness (Tolerance: ±0.5mm).\n3) Coating: MS boxes must have uniform powder coating (Check for scratches/rust).\n4) Welding: Check joints for uniformity and strength.\n5) Door Alignment: Door should open/close smoothly without jamming.\n6) IP Rating: Check gasket condition for IP65/IP54 sealing.\n7) Locking: Check padlock/key lock functionality." },
+        "rod1": { name: "EARTHING: Copper Bonded Rod 1M", sampling: "20/60", maxDefects: 2, checks: "1) Physical Damage: Check for dents, scratches, or cuts on the copper coating.\n2) Corrosion: Inspect for signs of oxidation.\n3) Loose connections/threads: Verify threads are clean and not damaged.\n4) Rod Straightness: Rod must be straight, with a tolerance of < 2mm per meter.\n5) Length & Diameter: Verify length (1000mm) and diameter (e.g., 14.2mm or 17.2mm) with a micrometer.\n6) Coating Thickness: Copper bonding thickness must be min 250 microns." },
+        "rod3": { name: "EARTHING: Copper Bonded Rod 3M", sampling: "20/60", maxDefects: 2, checks: "1) Physical Damage: Check for dents, scratches, or cuts on the copper coating.\n2) Corrosion: Inspect for signs of oxidation.\n3) Loose connections/threads: Verify threads are clean and not damaged.\n4) Rod Straightness: Rod must be straight, with a tolerance of < 2mm per meter.\n5) Length & Diameter: Verify length (3000mm) and diameter (e.g., 14.2mm or 17.2mm) with a micrometer.\n6) Coating Thickness: Copper bonding thickness must be min 250 microns." },
+        "cham": { name: "EARTHING: PVC Chamber", sampling: "5/50", maxDefects: 2, checks: "1) Material Grade: Check for deformation, UV resistance, and brittleness.\n2) Dimensions: Verify diameter, height, and wall thickness.\n3) Weight: Check if weight matches specifications.\n4) Damage: Inspect for cuts, breaks, or manufacturing defects.\n5) Cover: Verify lid fits properly and can handle load." },
+        "pow": { name: "EARTHING: Bentonite Powder", sampling: "20/60", maxDefects: 2, checks: "1) Packing Integrity: Check for moisture or tears in bags.\n2) Weight: Verify net weight per bag.\n3) Labeling: Check for manufacturer details, batch number, and expiry date.\n4) Physical Inspection: Powder should be fine, free from lumps, check water absorption." },
+        "mc4": { name: "CABLES: MC4 Connectors (M/F)", sampling: "125/800", maxDefects: 14, checks: "1) Rust on connector surface\n2) Bent pins or contacts\n3) Physical damage to plastic housing\n4) Functional check of self-locking mechanism\n5) Tightness of end cap sleeve\n6) Scratches or dents on connector\n7) Discolouration of plastic or metal parts" },
+        "lug": { name: "CABLES: Cable Lug", sampling: "50/1000", maxDefects: 2, checks: "1) Dimensional Accuracy: Match length, width, and thickness to specs\n2) Material Inspection: Check for surface cracks, fractures, or deformations\n3) Material Used: Verify material (copper, aluminum) meets BOM specs\n4) Corrosion: Inspect for signs of corrosion\n5) Smooth Surface: Free from rough edges or burrs\n6) Uniformity of Plating: Ensure uniform plating (tin or zinc) free from spots\n7) Correct Markings: Verify logo, part number, and batch number stamps\n8) Cleanliness: Surface must be clean and free from dirt/grease\n9) Packaging Integrity: Packaging must be intact" },
+        "cab": { name: "CABLES: DC Cable 4 SQMM", sampling: "8/30", maxDefects: 1, checks: "1) Sheath Damage: Check for cuts, punctures, or water ingress.\n2) Marking: Verify TUV certification, cable size, and voltage rating (1500V DC) are printed.\n3) Conductor: Copper must be tinned, check for uniform strand diameter.\n4) Insulation Thickness: Must meet specs (Tolerance: ±0.1mm).\n5) Insulation Testing: Perform continuity and insulation resistance test (Megger test).\n6) Flexibility: Cable should be flexible, check for brittleness." },
+        "tie": { name: "HARDWARE: Cable Ties (Nylon/SS)", sampling: "80/1000", maxDefects: 7, checks: "1) Type: Specify Nylon (UV resistant) or Stainless Steel (Ball Lock).\n2) Length & Width: Verify dimensions (Tolerance: ±2mm).\n3) Physical Condition: Check for cracks or manufacturing defects.\n4) Locking Mechanism: Test locking functionality (must not slip back).\n5) Discolouration: Nylon should be black for UV resistance, not grey/white." },
+        "con": { name: "CONDUITS: PVC Pipe", sampling: "80/800", maxDefects: 10, checks: "1) Physical Damage: Check for cracks, dents, or brittle material.\n2) Dimensions: Verify outside diameter, inside diameter, and wall thickness (Tolerance: ±0.2mm).\n3) Length: Check pipe length (Tolerance: ±10mm).\n4) Finish: Interior must be smooth to prevent cable damage.\n5) Material: PVC must be fire retardant (FRLS) and UV resistant." },
+        "acc": { name: "CONDUITS: PVC Accessories (Bend/Elbow)", sampling: "80/800", maxDefects: 10, checks: "1) Physical Damage: Check for cracks, dents, or manufacturing defects.\n2) Dimensions: Verify dimensions, fitment with pipes, and smooth internal radii.\n3) Material: Must be UV resistant and fire retardant." }
+    };
+
+    function populateSelector() {
+        const select = document.getElementById('materialSelect');
+        for (let key in materialsDatabase) {
+            let option = document.createElement('option');
+            option.value = key;
+            option.text = materialsDatabase[key].name;
+            select.add(option);
+        }
+    }
+
+    function displayMaterialData() {
+        const key = document.getElementById('materialSelect').value;
+        const card = document.getElementById('displayCard');
+
+        if (!key) {
+            card.style.display = "none";
+            return;
+        }
+
+        const mat = materialsDatabase[key];
+        card.style.display = "block";
+        document.getElementById('displayName').innerText = mat.name;
+        document.getElementById('displaySampling').innerText = mat.sampling || "TBD";
+        document.getElementById('displayCriteria').innerText = mat.maxDefects !== null ? `≤ ${mat.maxDefects} defects` : "TBD";
+        document.getElementById('displayChecks').innerText = mat.checks;
+        document.getElementById('resultBox').style.display = "none";
+    }
+
+    function calculateInspection() {
+        const key = document.getElementById('materialSelect').value;
+        const received = parseInt(document.getElementById('receivedQty').value);
+        const resultBox = document.getElementById('resultBox');
+
+        if (!key || isNaN(received)) {
+            alert("Please select a material and enter received quantity.");
+            return;
+        }
+
+        const mat = materialsDatabase[key];
+        resultBox.style.display = "block";
+
+        if (!mat.sampling) {
+            resultBox.className = "result-box fail";
+            resultBox.innerHTML = `Sampling ratio not defined for ${mat.name}.`;
+            return;
+        }
+
+        const ratio = mat.sampling.split('/');
+        const sampleSize = Math.ceil(received * (parseInt(ratio[0]) / parseInt(ratio[1])));
+
+        resultBox.className = "result-box pass";
+        resultBox.innerHTML = `
+            <strong>Material:</strong> ${mat.name}<br>
+            <strong>Total Received:</strong> ${received}<br>
+            <strong>Sample Size to Test:</strong> ${sampleSize}<br>
+            <strong>Max Defects Allowed:</strong> ${mat.maxDefects !== null ? mat.maxDefects : 'TBD'}
+        `;
+    }
+
+    // --- SEPARATE CATEGORIES & SEPARATE SUBCATEGORIES/ITEMS DATABASE ---
+    const materialDetailsDatabase = {
+        "Solar Modules": {
+            "Premier Energies — PE-132-610THGB-G12R (610W)": {
+                description: "Premier Energies Global Environment Pvt. Ltd. — 610W Bifacial TOPCon Solar PV Module.",
+                photo: "images/modules/PE-132-610THGB-G12R.jpg.jpeg",
+                specs: {
+                    "--- General Info ---": "",
+                    "Manufacturer": "Premier Energies Global Environment Pvt. Ltd.",
+                    "Model No.": "PE-132-610THGB-G12R",
+                    "Cell Type": "TOPCon",
+                    "--- Electrical Parameters (STC) ---": "",
+                    "Maximum Power (Pmax)": "610 W",
+                    "Open Circuit Voltage (Voc)": "49.06 V",
+                    "Short Circuit Current (Isc)": "15.62 A",
+                    "Maximum Power Voltage (Vmpp)": "41.39 V",
+                    "Maximum Power Current (Impp)": "14.74 A",
+                    "--- Electrical Parameters (BNPI) ---": "",
+                    "Maximum Power (Pmax)": "676 W",
+                    "Open Circuit Voltage (Voc)": "49.06 V",
+                    "Short Circuit Current (Isc)": "17.31 A",
+                    "Maximum Power Voltage (Vmpp)": "41.39 V",
+                    "Maximum Power Current (Impp)": "16.33 A",
+                    "--- Mechanical & Ratings ---": "",
+                    "Max. System Voltage": "1500 V",
+                    "Max. Over Current Rating": "30 A",
+                    "Dimensions (L × W × H)": "2382 × 1134 × 30 mm",
+                    "Module Weight": "33.5 kg ± 3%",
+                    "Application / Safety Class": "Class A / Class II"
+                }
+            },
+            "Premier Energies — PEI-144-540HGB-M10 (540W)": {
+                description: "Premier Energies Global Environment Pvt. Ltd. — 540W Bifacial Mono PERC Crystalline Silicon Solar Module.",
+                photo: "images/modules/PEI-144-540HGB.jpg.jpeg",
+                specs: {
+                    "--- General Info ---": "",
+                    "Manufacturer": "Premier Energies Global Environment Pvt. Ltd.",
+                    "Model No.": "PEI-144-540HGB-M10",
+                    "Cell Type": "Mono PERC Crystalline Silicon",
+                    "Country of Origin": "India",
+                    "--- Electrical Parameters (STC) ---": "",
+                    "Peak Power (Pmax)": "540 W",
+                    "Open Circuit Voltage (Voc)": "49.59 V",
+                    "Short Circuit Current (Isc)": "13.90 A",
+                    "Peak Voltage (Vmpp)": "41.16 V",
+                    "Peak Current (Impp)": "13.13 A",
+                    "--- Electrical Parameters (BNPI) ---": "",
+                    "Peak Power (Pmax)": "591 W",
+                    "Open Circuit Voltage (Voc)": "49.59 V",
+                    "Short Circuit Current (Isc)": "15.21 A",
+                    "Peak Voltage (Vmpp)": "41.16 V",
+                    "Peak Current (Impp)": "14.55 A",
+                    "--- Mechanical & Ratings ---": "",
+                    "Max. System Voltage": "1500 V",
+                    "Max. Over Current Protection": "30 A",
+                    "Module Dimensions (L × W × H)": "2279 × 1134 × 35 mm",
+                    "Module Weight": "34 kg ± 3%",
+                    "Bifaciality Factor": "70 ± 10%",
+                    "Shock / Fire Class": "Class II / Class C"
+                }
+            },
+            "Premier Energies — PE-540HB (540W)": {
+                description: "Premier Energies Photovoltaic Pvt. Ltd. — 540W Bifacial Mono PERC Crystalline Silicon Solar Module.",
+                photo: "images/modules/PE-540HB.jpg.jpeg",
+                specs: {
+                    "--- General Info ---": "",
+                    "Manufacturer": "Premier Energies Photovoltaic Pvt. Ltd.",
+                    "Model No.": "PE-540HB",
+                    "Cell Type": "Mono PERC Crystalline Silicon",
+                    "Country of Origin": "India",
+                    "--- Electrical Parameters (STC) ---": "",
+                    "Peak Power (Pmax)": "540 W (0 to +5W)",
+                    "Open Circuit Voltage (Voc)": "49.68 V",
+                    "Short Circuit Current (Isc)": "13.94 A",
+                    "Peak Voltage (Vmpp)": "41.21 V",
+                    "Peak Current (Impp)": "13.11 A",
+                    "--- Electrical Parameters (BNPI) ---": "",
+                    "Peak Power (Pmax)": "591 W",
+                    "Open Circuit Voltage (Voc)": "49.68 V",
+                    "Short Circuit Current (Isc)": "15.26 A",
+                    "Peak Voltage (Vmpp)": "41.21 V",
+                    "Peak Current (Impp)": "14.35 A",
+                    "--- Mechanical & Ratings ---": "",
+                    "Max. System Voltage": "1500 V",
+                    "Max. Over Current Protection": "25 A",
+                    "Module Dimensions (L × W × H)": "2279 × 1134 × 35 mm",
+                    "Module Weight": "29 kg",
+                    "Bifaciality Factor": "70 ± 10%",
+                    "Shock / Fire Class": "Class II / Class C"
+                }
+            },
+            "Avaada Electro — AVN66G12RG615 (615W)": {
+                description: "Avaada Electro Limited (Nagpur, Maharashtra) — 615W High-Efficiency Bifacial Solar PV Module.",
+                photo: "images/modules/AVN66G12RG615.jpg.jpeg",
+                specs: {
+                    "--- General Info ---": "",
+                    "Manufacturer": "Avaada Electro Limited (Nagpur, India)",
+                    "Model No.": "AVN66G12RG615",
+                    "Module Efficiency": "22.80%",
+                    "--- Electrical Ratings (@STC) ---": "",
+                    "Rated Power (Pmax) (±3%)": "615 W",
+                    "Open Circuit Voltage (Voc) (±10%)": "48.0 V",
+                    "Short Circuit Current (Isc) (±10%)": "15.9 A",
+                    "Rated Voltage (Vmp)": "41.05 V",
+                    "Rated Current (Imp)": "14.98 A",
+                    "--- Electrical Ratings (@BNPI) ---": "",
+                    "Rated Power (Pmax) (±3%)": "682 W",
+                    "Open Circuit Voltage (Voc) (±10%)": "48 V",
+                    "Short Circuit Current (Isc) (±10%)": "18.59 A",
+                    "--- Mechanical & Ratings ---": "",
+                    "Module Dimensions": "2382 × 1134 × 35 mm",
+                    "Module Weight": "34 kg",
+                    "Design Load": "-1600 Pa / +3600 Pa",
+                    "Module (T98) Max": "70 °C",
+                    "Bifaciality (Pmax / Isc / Voc)": "80±5% / 80±5% / 98±5%",
+                    "Max. Over Current Rating": "35 A",
+                    "Max. System Voltage / Class": "1500 V / Class II"
+                }
+            },
+            "Avaada Electro — AVN66G12RG610 (610W)": {
+                description: "Avaada Electro Limited (Nagpur, Maharashtra) — 610W High-Efficiency Bifacial Solar PV Module.",
+                photo: "images/modules/AVN66G12RG610.jpg.jpeg",
+                specs: {
+                    "--- General Info ---": "",
+                    "Manufacturer": "Avaada Electro Limited (Nagpur, India)",
+                    "Model No.": "AVN66G12RG610",
+                    "Module Efficiency": "22.6%",
+                    "--- Electrical Ratings (@STC) ---": "",
+                    "Rated Power (Pmax) (±3%)": "610 W",
+                    "Open Circuit Voltage (Voc) (±10%)": "47.8 V",
+                    "Short Circuit Current (Isc) (±10%)": "15.85 A",
+                    "Rated Voltage (Vmp)": "40.85 V",
+                    "Rated Current (Imp)": "14.94 A",
+                    "--- Electrical Ratings (@BNPI) ---": "",
+                    "Rated Power (Pmax) (±3%)": "678 W",
+                    "Open Circuit Voltage (Voc) (±10%)": "47.8 V",
+                    "Short Circuit Current (Isc) (±10%)": "18.53 A",
+                    "--- Mechanical & Ratings ---": "",
+                    "Module Dimensions": "2382 × 1134 × 35 mm",
+                    "Module Weight": "34 kg",
+                    "Design Load": "-1600 Pa / +3600 Pa",
+                    "Module (T98) Max": "70 °C",
+                    "Max. Over Current Rating": "35 A",
+                    "Max. System Voltage / Class": "1500 V / Class II"
+                }
+            }
+        },
+
+        "ACDB": {
+            "ACDB 1-3KW (1PH INV-16A) 1-Phase String Inverter": {
+                description: "AC Distribution Box for 1–3 kW 1-Phase String Inverter (16A).",
+                photo: "images/electrical/acdb-1-3kw.jpg",
+                specs: {
+                    "Item Name": "ACDB 1-3KW (1PH INV-16A) 1-Phase String Inverter",
+                    "Capacity": "1–3 kW",
+                    "Phase / Current": "1-Phase String Inverter / 16A"
+                }
+            },
+            "ACDB 3-5KW (1PHINV -32A) 1-Phase String Inverter": {
+                description: "AC Distribution Box for 3–5 kW 1-Phase String Inverter (32A).",
+                photo: "images/electrical/acdb-3-5kw.jpg",
+                specs: {
+                    "Item Name": "ACDB 3-5KW (1PHINV -32A) 1-Phase String Inverter",
+                    "Capacity": "3–5 kW",
+                    "Phase / Current": "1-Phase String Inverter / 32A"
+                }
+            },
+            "ACDB BETA NORMAL 5-8KW (3-PHASE)": {
+                description: "ACDB Beta Normal for 5–8 kW 3-Phase system.",
+                photo: "images/electrical/acdb-5-8kw.jpg",
+                specs: {
+                    "Item Name": "ACDB BETA NORMAL 5-8KW (3-PHASE)",
+                    "Capacity": "5–8 kW",
+                    "Phase": "3-Phase"
+                }
+            },
+            "ACDB BETA NORMAL ( MORE THAN 8KW)": {
+                description: "ACDB Beta Normal for systems more than 8 kW.",
+                photo: "images/electrical/acdb-above-8kw.jpg",
+                specs: {
+                    "Item Name": "ACDB BETA NORMAL ( MORE THAN 8KW)",
+                    "Capacity": "More than 8 kW"
+                }
+            },
+            "ACDB 40A": {
+                description: "ACDB rated at 40A.",
+                photo: "images/electrical/acdb-40a.jpg",
+                specs: {
+                    "Item Name": "ACDB 40A",
+                    "Rating": "40A"
+                }
+            }
+        },
+
+        "DCDB": {
+            "DCDB 1-4 KW MCB (1-1, 600V)": {
+                description: "DC Distribution Box for 1–4 kW MCB (1-in / 1-out, 600V).",
+                photo: "images/electrical/dcdb-1-4kw.jpg",
+                specs: {
+                    "Item Name": "DCDB 1-4 KW MCB (1-1, 600V)",
+                    "Capacity": "1–4 kW",
+                    "Configuration": "1-1 (1-in / 1-out)",
+                    "Voltage Rating": "600V"
+                }
+            }
+        },
+
+        "MCB": {
+            "AC MCB 20A/2P-EATON": {
+                description: "Eaton AC MCB — 20A, 2-Pole.",
+                photo: "images/electrical/mcb-20a-2p-eaton.jpg",
+                specs: {
+                    "Item Name": "AC MCB 20A/2P-EATON",
+                    "Current Rating": "20A",
+                    "Poles": "2P",
+                    "Make": "EATON"
+                }
+            },
+            "AC MCB 32A/4P-EATON": {
+                description: "Eaton AC MCB — 32A, 4-Pole.",
+                photo: "images/electrical/mcb-32a-4p-eaton.jpg",
+                specs: {
+                    "Item Name": "AC MCB 32A/4P-EATON",
+                    "Current Rating": "32A",
+                    "Poles": "4P",
+                    "Make": "EATON"
+                }
+            },
+            "AC MCB 32A/2P-EATON": {
+                description: "Eaton AC MCB — 32A, 2-Pole.",
+                photo: "images/electrical/mcb-32a-2p-eaton.jpg",
+                specs: {
+                    "Item Name": "AC MCB 32A/2P-EATON",
+                    "Current Rating": "32A",
+                    "Poles": "2P",
+                    "Make": "EATON"
+                }
+            },
+            "AC MCB 40A/4P-EATON": {
+                description: "Eaton AC MCB — 40A, 4-Pole.",
+                photo: "images/electrical/mcb-40a-4p-eaton.jpg",
+                specs: {
+                    "Item Name": "AC MCB 40A/4P-EATON",
+                    "Current Rating": "40A",
+                    "Poles": "4P",
+                    "Make": "EATON"
+                }
+            },
+            "AC MCB 63A/4P-EATON": {
+                description: "Eaton AC MCB — 63A, 4-Pole.",
+                photo: "images/electrical/mcb-63a-4p-eaton.jpg",
+                specs: {
+                    "Item Name": "AC MCB 63A/4P-EATON",
+                    "Current Rating": "63A",
+                    "Poles": "4P",
+                    "Make": "EATON"
+                }
+            }
+        },
+
+        "SPD": {
+            "AC SPD Phoenix VAL-MS-320/40/1+1-GY(1086590)-Phoenix Contact": {
+                description: "Phoenix Contact 1-Phase AC SPD VAL-MS-320/40/1+1-GY (1086590).",
+                photo: "images/electrical/spd-val-ms-320-40-1p1.jpg",
+                specs: {
+                    "Item Name": "AC SPD Phoenix VAL-MS-320/40/1+1-GY(1086590)-Phoenix Contact",
+                    "Model / Part No.": "VAL-MS-320/40/1+1-GY (1086590)",
+                    "Make": "Phoenix Contact"
+                }
+            },
+            "AC SPD Type 2 Three Phase(VAL-MS-EE-T2-3+1-320-Type 2)-Phoenix Contact": {
+                description: "Phoenix Contact Type 2 Three-Phase AC SPD (VAL-MS-EE-T2-3+1-320).",
+                photo: "images/electrical/spd-val-ms-ee-t2-3p1-320.jpg",
+                specs: {
+                    "Item Name": "AC SPD Type 2 Three Phase(VAL-MS-EE-T2-3+1-320-Type 2)-Phoenix Contact",
+                    "Type": "Type 2 (Three Phase)",
+                    "Model": "VAL-MS-EE-T2-3+1-320",
+                    "Make": "Phoenix Contact"
+                }
+            },
+            "DC SPD Type 2 Phoenix VAL MS 600DC-PV/2+0(1156902)-Phoenix Contact": {
+                description: "Phoenix Contact Type 2 DC SPD VAL MS 600DC-PV/2+0 (1156902).",
+                photo: "images/electrical/spd-val-ms-600dc-pv.jpg",
+                specs: {
+                    "Item Name": "DC SPD Type 2 Phoenix VAL MS 600DC-PV/2+0(1156902)-Phoenix Contact",
+                    "Type": "Type 2 (DC)",
+                    "Model / Part No.": "VAL MS 600DC-PV/2+0 (1156902)",
+                    "Make": "Phoenix Contact"
+                }
+            }
+        },
+
+        "DC Cable": {
+            "Cu DC Cable 1C x 4 sqmm - Red-POLYCAB": {
+                description: "Polycab Cu DC Cable 1C × 4 sq.mm — Red.",
+                photo: "images/cables/dc-4sqmm-red-polycab.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Conductor / Type": "Cu DC Cable",
+                    "Color": "Red",
+                    "Make": "POLYCAB"
+                }
+            },
+            "Cu DC Cable 1C x 4 sqmm - Black-POLYCAB": {
+                description: "Polycab Cu DC Cable 1C × 4 sq.mm — Black.",
+                photo: "images/cables/dc-4sqmm-black-polycab.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Conductor / Type": "Cu DC Cable",
+                    "Color": "Black",
+                    "Make": "POLYCAB"
+                }
+            },
+            "Cu DC Cable 1C x 2.5 sqmm - Black-RR KABEL": {
+                description: "RR Kabel Cu DC Cable 1C × 2.5 sq.mm — Black.",
+                photo: "images/cables/dc-2.5sqmm-black-rrkabel.jpg",
+                specs: {
+                    "Size": "1C × 2.5 sqmm",
+                    "Conductor / Type": "Cu DC Cable",
+                    "Color": "Black",
+                    "Make": "RR KABEL"
+                }
+            },
+            "Cu DC Cable 1C x 2.5 sqmm - Red-RR KABEL": {
+                description: "RR Kabel Cu DC Cable 1C × 2.5 sq.mm — Red.",
+                photo: "images/cables/dc-2.5sqmm-red-rrkabel.jpg",
+                specs: {
+                    "Size": "1C × 2.5 sqmm",
+                    "Conductor / Type": "Cu DC Cable",
+                    "Color": "Red",
+                    "Make": "RR KABEL"
+                }
+            },
+            "Cu Flexible DC Cable 1C x 4 sqmm - Red-FINOLEX": {
+                description: "Finolex Cu Flexible DC Cable 1C × 4 sq.mm — Red.",
+                photo: "images/cables/dc-flex-4sqmm-red-finolex.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Conductor / Type": "Cu Flexible DC Cable",
+                    "Color": "Red",
+                    "Make": "FINOLEX"
+                }
+            },
+            "Cu Flexible DC Cable 1C x 4 sqmm - Black-FINOLEX": {
+                description: "Finolex Cu Flexible DC Cable 1C × 4 sq.mm — Black.",
+                photo: "images/cables/dc-flex-4sqmm-black-finolex.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Conductor / Type": "Cu Flexible DC Cable",
+                    "Color": "Black",
+                    "Make": "FINOLEX"
+                }
+            }
+        },
+
+        "LA Cable": {
+            "Al Flexible Earthing Cable 1C x 16 sqmm - Yellow / Green-JAINFLEX": {
+                description: "Jainflex Al Flexible Earthing Cable 1C × 16 sq.mm — Yellow / Green.",
+                photo: "images/cables/la-16sqmm-al-jainflex.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Al Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "JAINFLEX"
+                }
+            },
+            "Al Flexible Earthing Cable 1C x 16 sqmm - Yellow / Green-Kanbery": {
+                description: "Kanbery Al Flexible Earthing Cable 1C × 16 sq.mm — Yellow / Green.",
+                photo: "images/cables/la-16sqmm-al-kanbery.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Al Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "Kanbery"
+                }
+            },
+            "Cu Flexible Earthing Cable 1C x 16 sqmm - Yellow / Green-Polycab-POLYCAB": {
+                description: "Polycab Cu Flexible Earthing Cable 1C × 16 sq.mm — Yellow / Green.",
+                photo: "images/cables/la-16sqmm-cu-polycab.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Cu Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "POLYCAB"
+                }
+            },
+            "Al Flexible Earthing Cable 1C x 16 sqmm - Yellow / Green-FLIPCAB": {
+                description: "Flipcab Al Flexible Earthing Cable 1C × 16 sq.mm — Yellow / Green.",
+                photo: "images/cables/la-16sqmm-al-flipcab.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Al Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "FLIPCAB"
+                }
+            }
+        },
+
+        "AC Wire": {
+            "Cu Flexible AC Wire 1C x 16 sqmm - Black-KEI": {
+                description: "KEI Cu Flexible AC Wire 1C × 16 sq.mm — Black.",
+                photo: "images/cables/ac-16sqmm-black-kei.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Cu Flexible AC Wire",
+                    "Color": "Black",
+                    "Make": "KEI"
+                }
+            },
+            "Cu Flexible AC Wire 1C x 16 sqmm - Black-POLYCAB": {
+                description: "Polycab Cu Flexible AC Wire 1C × 16 sq.mm — Black.",
+                photo: "images/cables/ac-16sqmm-black-polycab.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Cu Flexible AC Wire",
+                    "Color": "Black",
+                    "Make": "POLYCAB"
+                }
+            },
+            "Cu Flexible AC Wire 1C x 16 sqmm - Red-RR KABEL": {
+                description: "RR Kabel Cu Flexible AC Wire 1C × 16 sq.mm — Red.",
+                photo: "images/cables/ac-16sqmm-red-rrkabel.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Cu Flexible AC Wire",
+                    "Color": "Red",
+                    "Make": "RR KABEL"
+                }
+            },
+            "Cu Flexible AC Wire 1C x 16 sqmm - Black-RR KABEL": {
+                description: "RR Kabel Cu Flexible AC Wire 1C × 16 sq.mm — Black.",
+                photo: "images/cables/ac-16sqmm-black-rrkabel.jpg",
+                specs: {
+                    "Size": "1C × 16 sqmm",
+                    "Type": "Cu Flexible AC Wire",
+                    "Color": "Black",
+                    "Make": "RR KABEL"
+                }
+            }
+        },
+
+        "Earthing Cable": {
+            "Cu Flexible Earthing Cable 1C x 4 sqmm - Yellow / Green-RIMPLUSKABEL(RPK)": {
+                description: "Rimpluskabel (RPK) Cu Flexible Earthing Cable 1C × 4 sq.mm — Yellow / Green.",
+                photo: "images/cables/earthing-4sqmm-rpk.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Type": "Cu Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "RIMPLUSKABEL (RPK)"
+                }
+            },
+            "Cu Flexible Earthing Cable 1C x 4 sqmm - Yellow / Green-RR KABEL": {
+                description: "RR Kabel Cu Flexible Earthing Cable 1C × 4 sq.mm — Yellow / Green.",
+                photo: "images/cables/earthing-4sqmm-rrkabel.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Type": "Cu Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "RR KABEL"
+                }
+            },
+            "Cu Flexible Earthing Cable 1C x 4 sqmm - Yellow / Green-FLIPCAB": {
+                description: "Flipcab Cu Flexible Earthing Cable 1C × 4 sq.mm — Yellow / Green.",
+                photo: "images/cables/earthing-4sqmm-flipcab.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Type": "Cu Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "FLIPCAB"
+                }
+            },
+            "Cu Flexible Earthing Cable 1C x 4 sqmm - Yellow / Green-OLLVIN": {
+                description: "Ollvin Cu Flexible Earthing Cable 1C × 4 sq.mm — Yellow / Green.",
+                photo: "images/cables/earthing-4sqmm-ollvin.jpg",
+                specs: {
+                    "Size": "1C × 4 sqmm",
+                    "Type": "Cu Flexible Earthing Cable",
+                    "Color": "Yellow / Green",
+                    "Make": "OLLVIN"
+                }
+            }
+        },
+
+        "MC4 Connectors": {
+            "MC4 Connector for 4 sqmm DC Cable - FEMALE - 32.0016P0001-UR-STAUBLI": {
+                description: "Stäubli MC4 Female Connector for 4 sq.mm DC Cable.",
+                photo: "images/cables/mc4-female-32.0016P0001-UR-staubli.jpg",
+                specs: {
+                    "Gender": "FEMALE",
+                    "Cable Size": "4 sqmm DC Cable",
+                    "Part No.": "32.0016P0001-UR",
+                    "Make": "STAUBLI"
+                }
+            },
+            "MC4 Connector for 4 sqmm DC Cable - MALE - 32.0017P0001-UR-STAUBLI": {
+                description: "Stäubli MC4 Male Connector for 4 sq.mm DC Cable.",
+                photo: "images/cables/mc4-male-32.0017P0001-UR-staubli.jpg",
+                specs: {
+                    "Gender": "MALE",
+                    "Cable Size": "4 sqmm DC Cable",
+                    "Part No.": "32.0017P0001-UR",
+                    "Make": "STAUBLI"
+                }
+            }
+        },
+
+        "Anchor Rod": {
+            "4.6 Grade Anchor Rod M12x2m - w/o certification-Local make": {
+                description: "4.6 Grade Anchor Rod M12 × 2m (without certification — Local make).",
+                photo: "images/hardware/anchor-rod-m12x2m.jpg",
+                specs: {
+                    "Size": "M12 × 2m",
+                    "Grade": "4.6 Grade",
+                    "Certification": "w/o certification",
+                    "Make": "Local make"
+                }
+            },
+            "4.6 Grade Anchor Rod M10x2m - w/o certification-Local make": {
+                description: "4.6 Grade Anchor Rod M10 × 2m (without certification — Local make).",
+                photo: "images/hardware/anchor-rod-m10x2m.jpg",
+                specs: {
+                    "Size": "M10 × 2m",
+                    "Grade": "4.6 Grade",
+                    "Certification": "w/o certification",
+                    "Make": "Local make"
+                }
+            }
+        },
+
+        "HDGI Nut": {
+            "HDG 4.6 Grade Hex Nut M10": {
+                description: "HDG 4.6 Grade Hex Nut M10.",
+                photo: "images/hardware/hdgi-nut-m10.jpg",
+                specs: {
+                    "Size": "M10",
+                    "Type": "Hex Nut",
+                    "Finish / Grade": "HDG 4.6 Grade"
+                }
+            },
+            "HDG 4.6 Grade Hex Nut M12": {
+                description: "HDG 4.6 Grade Hex Nut M12.",
+                photo: "images/hardware/hdgi-nut-m12.jpg",
+                specs: {
+                    "Size": "M12",
+                    "Type": "Hex Nut",
+                    "Finish / Grade": "HDG 4.6 Grade"
+                }
+            }
+        },
+
+        "SS Nut": {
+            "SS304 Hex Nut M6": {
+                description: "SS304 Hex Nut M6.",
+                photo: "images/hardware/ss304-nut-m6.jpg",
+                specs: {
+                    "Size": "M6",
+                    "Type": "Hex Nut",
+                    "Material": "SS304"
+                }
+            },
+            "SS304 Hex Nut M8": {
+                description: "SS304 Hex Nut M8.",
+                photo: "images/hardware/ss304-nut-m8.jpg",
+                specs: {
+                    "Size": "M8",
+                    "Type": "Hex Nut",
+                    "Material": "SS304"
+                }
+            },
+            "SS304 Hex Nut M10": {
+                description: "SS304 Hex Nut M10.",
+                photo: "images/hardware/ss304-nut-m10.jpg",
+                specs: {
+                    "Size": "M10",
+                    "Type": "Hex Nut",
+                    "Material": "SS304"
+                }
+            }
+        },
+
+        "HDGI Plate Washer": {
+            "HDG Plate Washer 74x68x4.0 mm with 12mm Hole (80 micron)": {
+                description: "HDG Plate Washer 74 × 68 × 4.0 mm with 12mm Hole (80 micron).",
+                photo: "images/hardware/hdgi-plate-washer-74x68x4.jpg",
+                specs: {
+                    "Dimensions": "74 × 68 × 4.0 mm",
+                    "Hole Size": "12mm Hole",
+                    "Coating": "HDG (80 micron)"
+                }
+            },
+            "HDG Plate Washer 45x20x4.0 mm with 12mm Hole (80 micron)": {
+                description: "HDG Plate Washer 45 × 20 × 4.0 mm with 12mm Hole (80 micron).",
+                photo: "images/hardware/hdgi-plate-washer-45x20x4.jpg",
+                specs: {
+                    "Dimensions": "45 × 20 × 4.0 mm",
+                    "Hole Size": "12mm Hole",
+                    "Coating": "HDG (80 micron)"
+                }
+            },
+            "HDG Plate Washer 45x28x4.0 mm with 12mm Hole (80 micron)": {
+                description: "HDG Plate Washer 45 × 28 × 4.0 mm with 12mm Hole (80 micron).",
+                photo: "images/hardware/hdgi-plate-washer-45x28x4.jpg",
+                specs: {
+                    "Dimensions": "45 × 28 × 4.0 mm",
+                    "Hole Size": "12mm Hole",
+                    "Coating": "HDG (80 micron)"
+                }
+            }
+        },
+
+        "Zn Flake Plate Washer": {
+            "Zn Flake Coated Plate Washer 50x16x2 mm with 9mm Hole-Dilip Engg": {
+                description: "Dilip Engg Zn Flake Coated Plate Washer 50 × 16 × 2 mm with 9mm Hole.",
+                photo: "images/hardware/zn-flake-washer-50x16x2-dilip.jpg",
+                specs: {
+                    "Dimensions": "50 × 16 × 2 mm",
+                    "Hole Size": "9mm Hole",
+                    "Coating": "Zn Flake Coated",
+                    "Make": "Dilip Engg"
+                }
+            },
+            "Zn Flake Coated Plate Washer 50x32x2 mm with 9mm Hole-Dilip Engg": {
+                description: "Dilip Engg Zn Flake Coated Plate Washer 50 × 32 × 2 mm with 9mm Hole.",
+                photo: "images/hardware/zn-flake-washer-50x32x2-dilip.jpg",
+                specs: {
+                    "Dimensions": "50 × 32 × 2 mm",
+                    "Hole Size": "9mm Hole",
+                    "Coating": "Zn Flake Coated",
+                    "Make": "Dilip Engg"
+                }
+            }
+        },
+
+        "SS Plate Washer": {
+            "SS304 Plate Washer 50x32x2 mm with 9mm Hole": {
+                description: "SS304 Plate Washer 50 × 32 × 2 mm with 9mm Hole.",
+                photo: "images/hardware/ss304-plate-washer-50x32x2.jpg",
+                specs: {
+                    "Dimensions": "50 × 32 × 2 mm",
+                    "Hole Size": "9mm Hole",
+                    "Material": "SS304"
+                }
+            }
+        },
+
+        "SS Plain Washer": {
+            "SS304 Plain Washer M8 Standard OD": {
+                description: "SS304 Plain Washer M8 — Standard OD.",
+                photo: "images/hardware/ss304-plain-washer-m8-std.jpg",
+                specs: {
+                    "Size": "M8",
+                    "OD Type": "Standard OD",
+                    "Material": "SS304"
+                }
+            },
+            "SS304 Plain Washer M8 Large OD": {
+                description: "SS304 Plain Washer M8 — Large OD.",
+                photo: "images/hardware/ss304-plain-washer-m8-large.jpg",
+                specs: {
+                    "Size": "M8",
+                    "OD Type": "Large OD",
+                    "Material": "SS304"
+                }
+            },
+            "SS304 Plain Washer M10 Large OD": {
+                description: "SS304 Plain Washer M10 — Large OD.",
+                photo: "images/hardware/ss304-plain-washer-m10-large.jpg",
+                specs: {
+                    "Size": "M10",
+                    "OD Type": "Large OD",
+                    "Material": "SS304"
+                }
+            },
+            "SS304 Plain Washer M10 Standard OD": {
+                description: "SS304 Plain Washer M10 — Standard OD.",
+                photo: "images/hardware/ss304-plain-washer-m10-std.jpg",
+                specs: {
+                    "Size": "M10",
+                    "OD Type": "Standard OD",
+                    "Material": "SS304"
+                }
+            }
+        },
+
+        "HDGI Plain Washer": {
+            "HDG 4.6 Grade Plain Washer M10 Large OD": {
+                description: "HDG 4.6 Grade Plain Washer M10 — Large OD.",
+                photo: "images/hardware/hdgi-plain-washer-m10-large.jpg",
+                specs: {
+                    "Size": "M10",
+                    "OD Type": "Large OD",
+                    "Finish / Grade": "HDG 4.6 Grade"
+                }
+            },
+            "HDG 4.6 Grade Plain Washer M12 Large OD": {
+                description: "HDG 4.6 Grade Plain Washer M12 — Large OD.",
+                photo: "images/hardware/hdgi-plain-washer-m12-large.jpg",
+                specs: {
+                    "Size": "M12",
+                    "OD Type": "Large OD",
+                    "Finish / Grade": "HDG 4.6 Grade"
+                }
+            }
+        },
+
+        "Nord-Lock Washer": {
+            "Nord-Lock Zn Coated Steel Washer M8-NL8 (ID 8.7, OD 13.5, Thick 2.5mm)": {
+                description: "Nord-Lock Zn Coated Steel Washer M8-NL8.",
+                photo: "images/hardware/nordlock-washer-m8-nl8.jpg",
+                specs: {
+                    "Model / Size": "M8-NL8",
+                    "Inner Diameter (ID)": "8.7 mm",
+                    "Outer Diameter (OD)": "13.5 mm",
+                    "Thickness": "2.5 mm",
+                    "Coating / Make": "Zn Coated Steel — Nord-Lock"
+                }
+            }
+        },
+
+        "Nylon Fastener": {
+            "Nylon Fastener M6x60": {
+                description: "Nylon Fastener M6 × 60.",
+                note: "Acceptance rule: Screw head diameter between 8.2 mm to 8.4 mm only; larger head is not usable for ACDB and DCDB.",
+                photo: "images/hardware/nylon-fastener-m6x60.jpg",
+                specs: {
+                    "Size": "M6 × 60",
+                    "Accepted Screw Head Dia": "8.2 mm to 8.4 mm",
+                    "Rejection / Usage Note": "Larger screw head not usable for ACDB and DCDB"
+                }
+            }
+        },
+
+        "Aluminum POP Rivet": {
+            "Aluminum POP Rivet 4.8x20mm": {
+                description: "Aluminum POP Rivet 4.8 × 20 mm.",
+                photo: "images/hardware/alu-pop-rivet-4.8x20.jpg",
+                specs: {
+                    "Material": "Aluminum",
+                    "Size": "4.8 × 20 mm"
+                }
+            }
+        },
+
+        "Cable Ties": {
+            "Ball Lock Type SS Cable Tie - 4.6 mm x 300 mm": {
+                description: "Ball Lock Type Stainless Steel Cable Tie — 4.6 mm × 300 mm.",
+                photo: "images/hardware/ss-cable-tie-4.6x300.jpg",
+                specs: {
+                    "Type": "Ball Lock Type SS Cable Tie",
+                    "Dimensions": "4.6 mm × 300 mm"
+                }
+            },
+            "UV Protected Black Nylon Cable Tie 4.8mm x 368mm - KSS (100 Nos = 1 Packet)": {
+                description: "KSS UV Protected Black Nylon Cable Tie 4.8mm × 368mm (100 Nos = 1 Packet).",
+                photo: "images/hardware/nylon-tie-4.8x368-kss.jpg",
+                specs: {
+                    "Dimensions": "4.8 mm × 368 mm",
+                    "Material / Color": "UV Protected Black Nylon",
+                    "Pack Size": "100 Nos = 1 Packet",
+                    "Make": "KSS"
+                }
+            },
+            "UV Protected Black Nylon Cable Tie 3.6mm x 200mm - KSS (100 Nos = 1 Packet)": {
+                description: "KSS UV Protected Black Nylon Cable Tie 3.6mm × 200mm (100 Nos = 1 Packet).",
+                photo: "images/hardware/nylon-tie-3.6x200-kss.jpg",
+                specs: {
+                    "Dimensions": "3.6 mm × 200 mm",
+                    "Material / Color": "UV Protected Black Nylon",
+                    "Pack Size": "100 Nos = 1 Packet",
+                    "Make": "KSS"
+                }
+            }
+        },
+
+        "Earthing Chemical": {
+            "Itorrent BFC Chemical - Bentonite powder earthing chemical - 25 kg bag": {
+                description: "Itorrent BFC Bentonite powder earthing chemical — 25 kg bag.",
+                photo: "images/chemicals/itorrent-bfc-25kg.jpg",
+                specs: {
+                    "Product": "Itorrent BFC Chemical",
+                    "Type": "Bentonite powder earthing chemical",
+                    "Pack Weight": "25 kg bag"
+                }
+            }
+        },
+
+        "Grouting Material": {
+            "UltraTech Grouting Material - Powergrout NS65 - 40 kg bag": {
+                description: "UltraTech Powergrout NS65 Grouting Material — 40 kg bag.",
+                photo: "images/chemicals/ultratech-powergrout-ns65-40kg.jpg",
+                specs: {
+                    "Product": "Powergrout NS65",
+                    "Make": "UltraTech",
+                    "Pack Weight": "40 kg bag"
+                }
+            }
+        },
+
+        "Chemical Anchor Mortar": {
+            "FIS EP Epoxy Mortar Cartridge 585 ML-FISCHER": {
+                description: "Fischer FIS EP Epoxy Mortar Cartridge — 585 ml.",
+                photo: "images/chemicals/fischer-fis-ep-585ml.jpg",
+                specs: {
+                    "Model": "FIS EP Epoxy Mortar Cartridge",
+                    "Volume": "585 ml",
+                    "Make": "FISCHER"
+                }
+            },
+            "FIS V Plus Injection Mortar Cartridge 360 ML-FISCHER": {
+                description: "Fischer FIS V Plus Injection Mortar Cartridge — 360 ml.",
+                photo: "images/chemicals/fischer-fis-v-plus-360ml.jpg",
+                specs: {
+                    "Model": "FIS V Plus Injection Mortar Cartridge",
+                    "Volume": "360 ml",
+                    "Make": "FISCHER"
+                }
+            }
+        },
+
+        "Silicone Sealant": {
+            "Silirub 989 Silicone Sealant Cartridge - White - 405 gm": {
+                description: "Silirub 989 Silicone Sealant Cartridge — White, 405 gm.",
+                photo: "images/chemicals/silirub-989-white-405gm.jpg",
+                specs: {
+                    "Product": "Silirub 989 Silicone Sealant Cartridge",
+                    "Color": "White",
+                    "Weight": "405 gm"
+                }
+            }
+        },
+
+        "Zinc Spray": {
+            "Zincbrite Spray Aerosol Can - 400 ml": {
+                description: "Zincbrite Spray Aerosol Can — 400 ml.",
+                photo: "images/chemicals/zincbrite-spray-400ml.jpg",
+                specs: {
+                    "Product": "Zincbrite Spray Aerosol Can",
+                    "Volume": "400 ml"
+                }
+            }
+        },
+
+        "FRP / PVC Base": {
+            "PVC Base 100x100X6 mm for SS316 Conventional LA - 8mm Dia": {
+                description: "PVC Base 100 × 100 × 6 mm for SS316 Conventional LA (8mm Dia).",
+                photo: "images/accessories/pvc-base-100x100x6-la.jpg",
+                specs: {
+                    "Dimensions": "100 × 100 × 6 mm",
+                    "Application": "SS316 Conventional LA",
+                    "Diameter": "8mm Dia"
+                }
+            }
+        },
+
+        "Bubble Guard": {
+            "12 number - 330X270X120": {
+                description: "Bubble Guard Box — 12 Number (330 × 270 × 120).",
+                photo: "images/accessories/bubble-guard-12.jpg",
+                specs: {
+                    "Number": "12",
+                    "Dimensions": "330 × 270 × 120"
+                }
+            },
+            "13 number - 300X370X120": {
+                description: "Bubble Guard Box — 13 Number (300 × 370 × 120).",
+                photo: "images/accessories/bubble-guard-13.jpg",
+                specs: {
+                    "Number": "13",
+                    "Dimensions": "300 × 370 × 120"
+                }
+            },
+            "14 number - 400X270x120": {
+                description: "Bubble Guard Box — 14 Number (400 × 270 × 120).",
+                photo: "images/accessories/bubble-guard-14.jpg",
+                specs: {
+                    "Number": "14",
+                    "Dimensions": "400 × 270 × 120"
+                }
+            },
+            "15 number - 310X440x120": {
+                description: "Bubble Guard Box — 15 Number (310 × 440 × 120).",
+                photo: "images/accessories/bubble-guard-15.jpg",
+                specs: {
+                    "Number": "15",
+                    "Dimensions": "310 × 440 × 120"
+                }
+            },
+            "16 number - 160X300X120": {
+                description: "Bubble Guard Box — 16 Number (160 × 300 × 120).",
+                photo: "images/accessories/bubble-guard-16.jpg",
+                specs: {
+                    "Number": "16",
+                    "Dimensions": "160 × 300 × 120"
+                }
+            }
+        }
+    };
+
+    // --- LOAD SAVED CUSTOM SPECS FROM LOCALSTORAGE ON STARTUP ---
+    function loadSavedSpecsIntoDatabase() {
+        try {
+            const raw = localStorage.getItem(CUSTOM_SPECS_STORAGE_KEY);
+            if (!raw) return;
+            const saved = JSON.parse(raw);
+            Object.keys(saved).forEach(cat => {
+                if (!materialDetailsDatabase[cat]) return;
+                Object.keys(saved[cat]).forEach(sub => {
+                    if (!materialDetailsDatabase[cat][sub]) return;
+                    if (!materialDetailsDatabase[cat][sub].specs) {
+                        materialDetailsDatabase[cat][sub].specs = {};
+                    }
+                    Object.assign(materialDetailsDatabase[cat][sub].specs, saved[cat][sub]);
+                });
+            });
+        } catch (err) {
+            console.error("Failed to load saved specs:", err);
+        }
+    }
+
+    function saveCustomSpecToStorage(cat, sub, heading, detail) {
+        let saved = {};
+        try {
+            saved = JSON.parse(localStorage.getItem(CUSTOM_SPECS_STORAGE_KEY) || "{}");
+        } catch (e) {
+            saved = {};
+        }
+        if (!saved[cat]) saved[cat] = {};
+        if (!saved[cat][sub]) saved[cat][sub] = {};
+        saved[cat][sub][heading] = detail;
+        localStorage.setItem(CUSTOM_SPECS_STORAGE_KEY, JSON.stringify(saved));
+    }
+
+    function removeCustomSpecFromStorage(cat, sub, heading) {
+        try {
+            const saved = JSON.parse(localStorage.getItem(CUSTOM_SPECS_STORAGE_KEY) || "{}");
+            if (saved[cat] && saved[cat][sub]) {
+                delete saved[cat][sub][heading];
+                if (Object.keys(saved[cat][sub]).length === 0) delete saved[cat][sub];
+                if (Object.keys(saved[cat]).length === 0) delete saved[cat];
+                localStorage.setItem(CUSTOM_SPECS_STORAGE_KEY, JSON.stringify(saved));
+            }
+        } catch (e) {
+            // ignore
+        }
+    }
+
+    // --- SINGLE SEARCHABLE COMBO-BOX LOGIC WITH ARROW + ENTER + BLUR ---
+    let selectedCategory = "";
+    let selectedSubcategory = "";
+    let highlightedIndex = { cat: -1, sub: -1 };
+    let currentFilteredOptions = { cat: [], sub: [] };
+
+    function getComboOptions(type) {
+        if (type === 'cat') {
+            return Object.keys(materialDetailsDatabase);
+        }
+        if (type === 'sub' && selectedCategory && materialDetailsDatabase[selectedCategory]) {
+            return Object.keys(materialDetailsDatabase[selectedCategory]);
+        }
+        return [];
+    }
+
+    function updateHighlightedOption(type) {
+        const dropdown = document.getElementById(type === 'cat' ? 'catDropdown' : 'subDropdown');
+        const optionEls = dropdown.querySelectorAll('.combo-option');
+        optionEls.forEach((el, idx) => {
+            if (idx === highlightedIndex[type]) {
+                el.classList.add('highlighted');
+                el.scrollIntoView({ block: 'nearest' });
+            } else {
+                el.classList.remove('highlighted');
+            }
+        });
+    }
+
+    function renderComboList(type, query = '') {
+        const dropdown = document.getElementById(type === 'cat' ? 'catDropdown' : 'subDropdown');
+        const options = getComboOptions(type);
+        const q = query.trim().toLowerCase();
+        const currentSelected = type === 'cat' ? selectedCategory : selectedSubcategory;
+
+        const matches = options.filter(opt => opt.toLowerCase().includes(q));
+        currentFilteredOptions[type] = matches;
+        highlightedIndex[type] = matches.length > 0 ? 0 : -1;
+
+        dropdown.innerHTML = '';
+
+        if (matches.length === 0) {
+            dropdown.innerHTML = '<div class="combo-empty">No matching result found</div>';
+        } else {
+            matches.forEach((opt, idx) => {
+                const div = document.createElement('div');
+                div.className =
+                    'combo-option' +
+                    (opt === currentSelected ? ' selected' : '') +
+                    (idx === highlightedIndex[type] ? ' highlighted' : '');
+                div.innerText = opt;
+                div.onmousedown = (e) => {
+                    e.preventDefault();
+                    chooseComboOption(type, opt, true, true);
+                };
+                dropdown.appendChild(div);
+            });
+        }
+        dropdown.style.display = 'block';
+    }
+
+    function handleComboKeydown(e, type) {
+        const input = document.getElementById(type === 'cat' ? 'catComboInput' : 'subComboInput');
+        const dropdown = document.getElementById(type === 'cat' ? 'catDropdown' : 'subDropdown');
+        if (input.disabled) return;
+
+        const list = currentFilteredOptions[type] || [];
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (dropdown.style.display !== 'block') {
+                renderComboList(type, input.value === (type === 'cat' ? selectedCategory : selectedSubcategory) ? '' : input.value);
+                return;
+            }
+            if (list.length > 0) {
+                highlightedIndex[type] = (highlightedIndex[type] + 1) % list.length;
+                updateHighlightedOption(type);
+            }
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (dropdown.style.display !== 'block') {
+                renderComboList(type, input.value === (type === 'cat' ? selectedCategory : selectedSubcategory) ? '' : input.value);
+                return;
+            }
+            if (list.length > 0) {
+                highlightedIndex[type] = (highlightedIndex[type] - 1 + list.length) % list.length;
+                updateHighlightedOption(type);
+            }
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (dropdown.style.display === 'block' && list.length > 0) {
+                const idx = highlightedIndex[type] >= 0 ? highlightedIndex[type] : 0;
+                chooseComboOption(type, list[idx], true, true);
+            } else {
+                const exact = getComboOptions(type).find(o => o.toLowerCase() === input.value.trim().toLowerCase());
+                if (exact) {
+                    chooseComboOption(type, exact, true, true);
+                } else {
+                    dropdown.style.display = 'none';
+                    input.blur();
+                }
+            }
+        } else if (e.key === 'Escape') {
+            dropdown.style.display = 'none';
+            input.blur();
+        }
+    }
+
+    function openCombo(type) {
+        const input = document.getElementById(type === 'cat' ? 'catComboInput' : 'subComboInput');
+        if (input.disabled) return;
+
+        const otherDropdown = document.getElementById(type === 'cat' ? 'subDropdown' : 'catDropdown');
+        otherDropdown.style.display = 'none';
+
+        const currentSelected = type === 'cat' ? selectedCategory : selectedSubcategory;
+        const filterText = (input.value === currentSelected) ? '' : input.value;
+        renderComboList(type, filterText);
+    }
+
+    function toggleCombo(type) {
+        const dropdown = document.getElementById(type === 'cat' ? 'catDropdown' : 'subDropdown');
+        const input = document.getElementById(type === 'cat' ? 'catComboInput' : 'subComboInput');
+        if (input.disabled) return;
+
+        if (dropdown.style.display === 'block') {
+            dropdown.style.display = 'none';
+        } else {
+            input.focus();
+            renderComboList(type, '');
+        }
+    }
+
+    function filterCombo(type) {
+        const input = document.getElementById(type === 'cat' ? 'catComboInput' : 'subComboInput');
+        const clearBtn = document.getElementById(type === 'cat' ? 'catClearBtn' : 'subClearBtn');
+        const val = input.value;
+
+        clearBtn.style.display = val.length > 0 ? 'inline-block' : 'none';
+        renderComboList(type, val);
+
+        const options = getComboOptions(type);
+        const exact = options.find(o => o.toLowerCase() === val.trim().toLowerCase());
+        if (exact) {
+            chooseComboOption(type, exact, false, false);
+        } else if (val.trim() === '') {
+            clearCombo(type, false);
+        }
+    }
+
+    function chooseComboOption(type, value, closeDropdown = true, exitField = false) {
+        if (type === 'cat') {
+            selectedCategory = value;
+            selectedSubcategory = "";
+
+            const catInput = document.getElementById('catComboInput');
+            catInput.value = value;
+            document.getElementById('catClearBtn').style.display = 'inline-block';
+            if (closeDropdown) document.getElementById('catDropdown').style.display = 'none';
+            if (exitField) catInput.blur();
+
+            const subInput = document.getElementById('subComboInput');
+            const subToggleBtn = document.getElementById('subToggleBtn');
+            subInput.disabled = false;
+            subToggleBtn.disabled = false;
+            subInput.value = '';
+            subInput.placeholder = 'Select or type subcategory / device / item...';
+            document.getElementById('subClearBtn').style.display = 'none';
+            document.getElementById('subDropdown').style.display = 'none';
+            document.getElementById('deviceDetailCard').style.display = 'none';
+        } else {
+            selectedSubcategory = value;
+            const subInput = document.getElementById('subComboInput');
+            subInput.value = value;
+            document.getElementById('subClearBtn').style.display = 'inline-block';
+            if (closeDropdown) document.getElementById('subDropdown').style.display = 'none';
+            if (exitField) subInput.blur();
+
+            displayDeviceDetails();
+        }
+    }
+
+    function clearCombo(type, reopenList = true) {
+        if (type === 'cat') {
+            selectedCategory = "";
+            selectedSubcategory = "";
+
+            const catInput = document.getElementById('catComboInput');
+            catInput.value = '';
+            document.getElementById('catClearBtn').style.display = 'none';
+
+            const subInput = document.getElementById('subComboInput');
+            subInput.value = '';
+            subInput.disabled = true;
+            subInput.placeholder = 'First select a category...';
+            document.getElementById('subClearBtn').style.display = 'none';
+            document.getElementById('subToggleBtn').disabled = true;
+            document.getElementById('subDropdown').style.display = 'none';
+            document.getElementById('deviceDetailCard').style.display = 'none';
+
+            if (reopenList) {
+                catInput.focus();
+                renderComboList('cat', '');
+            }
+        } else {
+            selectedSubcategory = "";
+            const subInput = document.getElementById('subComboInput');
+            subInput.value = '';
+            document.getElementById('subClearBtn').style.display = 'none';
+            document.getElementById('deviceDetailCard').style.display = 'none';
+
+            if (reopenList && !subInput.disabled) {
+                subInput.focus();
+                renderComboList('sub', '');
+            }
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        if (!document.getElementById('catComboWrapper').contains(e.target)) {
+            document.getElementById('catDropdown').style.display = 'none';
+        }
+        if (!document.getElementById('subComboWrapper').contains(e.target)) {
+            document.getElementById('subDropdown').style.display = 'none';
+        }
     });
-  </script>
+
+    function renderSpecsTable(specs) {
+        const tbody = document.querySelector('#deviceSpecsTable tbody');
+        tbody.innerHTML = '';
+        Object.keys(specs || {}).forEach(specKey => {
+            const tr = document.createElement('tr');
+            if (specKey.startsWith('---') && specKey.endsWith('---')) {
+                tr.className = 'section-row';
+                const cleanTitle = specKey.replace(/^-+|-+$/g, '').trim();
+                tr.innerHTML = `<td colspan="2">${cleanTitle}</td>`;
+            } else {
+                tr.innerHTML = `<th>${specKey}</th><td>${specs[specKey]}</td>`;
+            }
+            tbody.appendChild(tr);
+        });
+    }
+
+    function displayDeviceDetails() {
+        const cat = selectedCategory;
+        const sub = selectedSubcategory;
+        const detailCard = document.getElementById('deviceDetailCard');
+
+        if (!cat || !sub || !materialDetailsDatabase[cat]?.[sub]) {
+            detailCard.style.display = 'none';
+            return;
+        }
+
+        const item = materialDetailsDatabase[cat][sub];
+        detailCard.style.display = 'block';
+        document.getElementById('deviceTitle').innerText = `${cat} — ${sub}`;
+        document.getElementById('deviceDescription').innerText = item.description || "No description available.";
+        document.getElementById('specSaveStatus').innerText = "";
+
+        const noteBanner = document.getElementById('deviceNoteBanner');
+        if (item.note && item.note.trim() !== "") {
+            noteBanner.style.display = 'block';
+            noteBanner.innerText = item.note;
+        } else {
+            noteBanner.style.display = 'none';
+            noteBanner.innerText = '';
+        }
+
+        renderSpecsTable(item.specs);
+        refreshHardcodeOutputIfVisible();
+
+        const imgEl = document.getElementById('devicePhoto');
+        const fallbackEl = document.getElementById('photoFallback');
+        const expectedPathEl = document.getElementById('expectedPhotoPath');
+
+        if (item.photo && item.photo.trim() !== "") {
+            expectedPathEl.innerText = item.photo;
+            fallbackEl.style.display = 'none';
+            imgEl.style.display = 'block';
+            imgEl.src = item.photo;
+            imgEl.alt = `${sub} photo`;
+        } else {
+            imgEl.style.display = 'none';
+            imgEl.removeAttribute('src');
+            expectedPathEl.innerText = "images/<category>/<item>.jpg";
+            fallbackEl.style.display = 'block';
+        }
+    }
+
+    async function addAndSaveSpecification() {
+        const cat = selectedCategory;
+        const sub = selectedSubcategory;
+        if (!cat || !sub || !materialDetailsDatabase[cat]?.[sub]) return;
+
+        const headingEl = document.getElementById('newSpecHeading');
+        const detailEl = document.getElementById('newSpecDetail');
+        const statusEl = document.getElementById('specSaveStatus');
+        const pushBtn = document.getElementById('saveAndPushBtn');
+
+        const heading = headingEl.value.trim();
+        const detail = detailEl.value.trim();
+
+        if (!heading || !detail) {
+            statusEl.style.color = '#c0392b';
+            statusEl.innerText = "Please enter both Heading and Detail.";
+            return;
+        }
+
+        if (!materialDetailsDatabase[cat][sub].specs) {
+            materialDetailsDatabase[cat][sub].specs = {};
+        }
+        materialDetailsDatabase[cat][sub].specs[heading] = detail;
+        saveCustomSpecToStorage(cat, sub, heading, detail);
+        renderSpecsTable(materialDetailsDatabase[cat][sub].specs);
+        refreshHardcodeOutputIfVisible();
+
+        pushBtn.disabled = true;
+        pushBtn.innerText = "Pushing...";
+        statusEl.style.color = "#2c3e50";
+        statusEl.innerText = "Saving & committing hardcoded entry to GitHub...";
+
+        try {
+            const ghResult = await pushSpecToGitHub(cat, sub, heading, detail);
+            statusEl.style.color = ghResult.ok ? "#27ae60" : "#d35400";
+            statusEl.innerText = ghResult.message;
+        } catch (err) {
+            statusEl.style.color = "#d35400";
+            statusEl.innerText = `Saved locally. GitHub error: ${err.message}`;
+        } finally {
+            pushBtn.disabled = false;
+            pushBtn.innerText = "Save & Push to GitHub";
+            headingEl.value = '';
+            detailEl.value = '';
+        }
+    }
+
+    function buildHardcodeSnippet() {
+        let saved = {};
+        try {
+            saved = JSON.parse(localStorage.getItem(CUSTOM_SPECS_STORAGE_KEY) || "{}");
+        } catch (e) {
+            saved = {};
+        }
+
+        const lines = [];
+        Object.keys(saved).forEach(cat => {
+            Object.keys(saved[cat]).forEach(sub => {
+                lines.push(`// Category: "${cat}" -> Item: "${sub}"`);
+                Object.keys(saved[cat][sub]).forEach(h => {
+                    lines.push(`${JSON.stringify(h)}: ${JSON.stringify(saved[cat][sub][h])},`);
+                });
+                lines.push("");
+            });
+        });
+
+        return lines.length > 0
+            ? lines.join("\n").trim()
+            : "// No pending local specs. All pushed specs are already hardcoded in the GitHub file.";
+    }
+
+    function refreshHardcodeOutputIfVisible() {
+        const area = document.getElementById('hardcodeArea');
+        if (area.style.display === 'block') {
+            document.getElementById('hardcodeCodeOutput').innerText = buildHardcodeSnippet();
+        }
+    }
+
+    function toggleHardcodeSnippet() {
+        const area = document.getElementById('hardcodeArea');
+        const out = document.getElementById('hardcodeCodeOutput');
+        if (area.style.display === 'block') {
+            area.style.display = 'none';
+        } else {
+            out.innerText = buildHardcodeSnippet();
+            area.style.display = 'block';
+        }
+    }
+
+    function copyHardcodeSnippet() {
+        const text = document.getElementById('hardcodeCodeOutput').innerText;
+        navigator.clipboard?.writeText(text).then(() => {
+            alert("Hardcode snippet copied to clipboard!");
+        }).catch(() => {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            alert("Hardcode snippet copied to clipboard!");
+        });
+    }
+
+    // Initialize
+    loadSavedSpecsIntoDatabase();
+    initGhConfigUi();
+    syncLockIconState();
+    populateSelector();
+</script>
+
 </body>
 </html>
