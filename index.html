@@ -67,7 +67,7 @@
             margin-bottom: 20px;
         }
 
-        .calc-group { margin-bottom: 15px; }
+        .calc-group { margin-bottom: 15px; position: relative; }
         label { display: block; margin-bottom: 6px; font-weight: bold; color: var(--primary); }
         input[type="number"], input[type="text"], select {
             width: 100%;
@@ -77,6 +77,46 @@
             box-sizing: border-box;
             font-size: 15px;
             background: #fff;
+        }
+
+        .input-row-gap {
+            margin-top: 8px;
+        }
+
+        .search-suggestions {
+            display: none;
+            position: relative;
+            background: #ffffff;
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            margin-top: 5px;
+            max-height: 220px;
+            overflow-y: auto;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+            z-index: 20;
+        }
+
+        .suggestion-item {
+            padding: 10px 14px;
+            cursor: pointer;
+            font-size: 14px;
+            border-bottom: 1px solid #f0f2f5;
+            color: var(--primary);
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-item:hover, .suggestion-item.active {
+            background: #eaf4fc;
+            font-weight: 600;
+        }
+
+        .suggestion-empty {
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #7f8c8d;
         }
 
         button.action-btn {
@@ -101,6 +141,7 @@
             box-shadow: 0 4px 8px rgba(0,0,0,0.08);
             display: none;
             border-left: 5px solid var(--accent);
+            margin-bottom: 20px;
         }
 
         .display-card h3 {
@@ -283,26 +324,46 @@
         </div>
     </div>
 
-    <!-- TAB 2: MATERIAL DETAILS -->
+    <!-- TAB 2: MATERIAL DETAILS (SEPARATE CATEGORY & SUBCATEGORY / DEVICE / ITEM WITH SEARCH + SELECT) -->
     <div id="detailsTab" class="tab-content">
         <h1>Material Details & Specifications</h1>
 
+        <!-- Separate Section 1: Category -->
         <div class="panel">
-            <div class="calc-group">
-                <label for="categorySelect">1. Select Category</label>
-                <select id="categorySelect" onchange="populateSubcategories()">
-                    <option value="">-- Choose Category --</option>
-                </select>
-            </div>
+            <div class="calc-group" style="margin-bottom: 0;">
+                <label for="categorySearchInput">1. Category (Search & Select)</label>
+                <input type="text" id="categorySearchInput" list="categoryDatalist"
+                       placeholder="Type or search category..."
+                       onfocus="showCategorySuggestions()"
+                       oninput="handleCategoryInput()">
+                <datalist id="categoryDatalist"></datalist>
+                <div id="categorySuggestions" class="search-suggestions"></div>
 
-            <div class="calc-group">
-                <label for="subcategorySelect">2. Select Subcategory / Device / Item</label>
-                <select id="subcategorySelect" onchange="displayDeviceDetails()" disabled>
-                    <option value="">-- Choose Subcategory / Device --</option>
+                <select id="categorySelect" class="input-row-gap" onchange="onCategorySelectChange()">
+                    <option value="">-- All Categories (Select from List) --</option>
                 </select>
             </div>
         </div>
 
+        <!-- Separate Section 2: Subcategory / Device / Item -->
+        <div class="panel">
+            <div class="calc-group" style="margin-bottom: 0;">
+                <label for="subcategorySearchInput">2. Subcategory / Device / Item (Search & Select)</label>
+                <input type="text" id="subcategorySearchInput" list="subcategoryDatalist"
+                       placeholder="Select a category first or type to search..."
+                       disabled
+                       onfocus="showSubcategorySuggestions()"
+                       oninput="handleSubcategoryInput()">
+                <datalist id="subcategoryDatalist"></datalist>
+                <div id="subcategorySuggestions" class="search-suggestions"></div>
+
+                <select id="subcategorySelect" class="input-row-gap" onchange="onSubcategorySelectChange()" disabled>
+                    <option value="">-- All Subcategories / Devices / Items --</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Separate Section 3: Specifications & Photo -->
         <div id="deviceDetailCard" class="display-card">
             <h3 id="deviceTitle"></h3>
 
@@ -800,44 +861,212 @@
         }
     };
 
-    function populateCategories() {
+    // --- CATEGORY SEARCH + SELECT LOGIC ---
+    function initCategoryControls() {
+        const categories = Object.keys(materialDetailsDatabase);
         const catSelect = document.getElementById('categorySelect');
-        Object.keys(materialDetailsDatabase).forEach(category => {
+        const catDatalist = document.getElementById('categoryDatalist');
+
+        catSelect.innerHTML = '<option value="">-- All Categories (Select from List) --</option>';
+        catDatalist.innerHTML = '';
+
+        categories.forEach(cat => {
             const opt = document.createElement('option');
-            opt.value = category;
-            opt.text = category;
+            opt.value = cat;
+            opt.text = cat;
             catSelect.add(opt);
+
+            const dlOpt = document.createElement('option');
+            dlOpt.value = cat;
+            catDatalist.appendChild(dlOpt);
         });
     }
 
-    function populateSubcategories() {
+    function renderCategorySuggestions(filterText = '') {
+        const categories = Object.keys(materialDetailsDatabase);
+        const box = document.getElementById('categorySuggestions');
+        const query = filterText.trim().toLowerCase();
+
+        const matches = categories.filter(c => c.toLowerCase().includes(query));
+        box.innerHTML = '';
+
+        if (matches.length === 0) {
+            box.innerHTML = '<div class="suggestion-empty">No matching category found</div>';
+        } else {
+            matches.forEach(cat => {
+                const div = document.createElement('div');
+                div.className = 'suggestion-item';
+                div.innerText = cat;
+                div.onclick = () => selectCategory(cat, true);
+                box.appendChild(div);
+            });
+        }
+        box.style.display = 'block';
+    }
+
+    function showCategorySuggestions() {
+        const val = document.getElementById('categorySearchInput').value;
+        renderCategorySuggestions(val);
+    }
+
+    function handleCategoryInput() {
+        const inputEl = document.getElementById('categorySearchInput');
+        const val = inputEl.value.trim();
+        const categories = Object.keys(materialDetailsDatabase);
+        const exactMatch = categories.find(c => c.toLowerCase() === val.toLowerCase());
+
+        renderCategorySuggestions(val);
+
+        if (exactMatch) {
+            selectCategory(exactMatch, false);
+        } else if (val === '') {
+            selectCategory('', false);
+        }
+    }
+
+    function onCategorySelectChange() {
         const cat = document.getElementById('categorySelect').value;
+        selectCategory(cat, true);
+    }
+
+    function selectCategory(cat, closeSuggestions) {
+        const catInput = document.getElementById('categorySearchInput');
+        const catSelect = document.getElementById('categorySelect');
+        const catSuggestions = document.getElementById('categorySuggestions');
+
+        const subInput = document.getElementById('subcategorySearchInput');
         const subSelect = document.getElementById('subcategorySelect');
+        const subSuggestions = document.getElementById('subcategorySuggestions');
+        const subDatalist = document.getElementById('subcategoryDatalist');
         const detailCard = document.getElementById('deviceDetailCard');
 
-        subSelect.innerHTML = '<option value="">-- Choose Subcategory / Device --</option>';
+        catInput.value = cat || '';
+        catSelect.value = cat || '';
+        if (closeSuggestions) {
+            catSuggestions.style.display = 'none';
+        }
+
+        // Reset Subcategory / Device / Item & Detail Card
+        subInput.value = '';
+        subSelect.innerHTML = '<option value="">-- All Subcategories / Devices / Items --</option>';
+        subDatalist.innerHTML = '';
+        subSuggestions.style.display = 'none';
         detailCard.style.display = 'none';
 
-        if (!cat) {
+        if (!cat || !materialDetailsDatabase[cat]) {
+            subInput.disabled = true;
+            subInput.placeholder = 'Select a category first or type to search...';
             subSelect.disabled = true;
             return;
         }
 
+        const subs = Object.keys(materialDetailsDatabase[cat]);
+        subInput.disabled = false;
+        subInput.placeholder = 'Type or search subcategory / device / item...';
         subSelect.disabled = false;
-        Object.keys(materialDetailsDatabase[cat]).forEach(sub => {
+
+        subs.forEach(sub => {
             const opt = document.createElement('option');
             opt.value = sub;
             opt.text = sub;
             subSelect.add(opt);
+
+            const dlOpt = document.createElement('option');
+            dlOpt.value = sub;
+            subDatalist.appendChild(dlOpt);
         });
     }
+
+    // --- SUBCATEGORY / DEVICE / ITEM SEARCH + SELECT LOGIC ---
+    function renderSubcategorySuggestions(filterText = '') {
+        const cat = document.getElementById('categorySelect').value;
+        const box = document.getElementById('subcategorySuggestions');
+
+        if (!cat || !materialDetailsDatabase[cat]) {
+            box.style.display = 'none';
+            return;
+        }
+
+        const subs = Object.keys(materialDetailsDatabase[cat]);
+        const query = filterText.trim().toLowerCase();
+        const matches = subs.filter(s => s.toLowerCase().includes(query));
+
+        box.innerHTML = '';
+        if (matches.length === 0) {
+            box.innerHTML = '<div class="suggestion-empty">No matching item found</div>';
+        } else {
+            matches.forEach(sub => {
+                const div = document.createElement('div');
+                div.className = 'suggestion-item';
+                div.innerText = sub;
+                div.onclick = () => selectSubcategory(sub, true);
+                box.appendChild(div);
+            });
+        }
+        box.style.display = 'block';
+    }
+
+    function showSubcategorySuggestions() {
+        const val = document.getElementById('subcategorySearchInput').value;
+        renderSubcategorySuggestions(val);
+    }
+
+    function handleSubcategoryInput() {
+        const cat = document.getElementById('categorySelect').value;
+        if (!cat || !materialDetailsDatabase[cat]) return;
+
+        const inputEl = document.getElementById('subcategorySearchInput');
+        const val = inputEl.value.trim();
+        const subs = Object.keys(materialDetailsDatabase[cat]);
+        const exactMatch = subs.find(s => s.toLowerCase() === val.toLowerCase());
+
+        renderSubcategorySuggestions(val);
+
+        if (exactMatch) {
+            selectSubcategory(exactMatch, false);
+        } else if (val === '') {
+            selectSubcategory('', false);
+        }
+    }
+
+    function onSubcategorySelectChange() {
+        const sub = document.getElementById('subcategorySelect').value;
+        selectSubcategory(sub, true);
+    }
+
+    function selectSubcategory(sub, closeSuggestions) {
+        const subInput = document.getElementById('subcategorySearchInput');
+        const subSelect = document.getElementById('subcategorySelect');
+        const subSuggestions = document.getElementById('subcategorySuggestions');
+
+        subInput.value = sub || '';
+        subSelect.value = sub || '';
+        if (closeSuggestions) {
+            subSuggestions.style.display = 'none';
+        }
+
+        displayDeviceDetails();
+    }
+
+    // Close suggestion dropdowns on outside click
+    document.addEventListener('click', function (e) {
+        const catWrap = document.getElementById('categorySearchInput')?.closest('.calc-group');
+        const subWrap = document.getElementById('subcategorySearchInput')?.closest('.calc-group');
+
+        if (catWrap && !catWrap.contains(e.target)) {
+            document.getElementById('categorySuggestions').style.display = 'none';
+        }
+        if (subWrap && !subWrap.contains(e.target)) {
+            document.getElementById('subcategorySuggestions').style.display = 'none';
+        }
+    });
 
     function displayDeviceDetails() {
         const cat = document.getElementById('categorySelect').value;
         const sub = document.getElementById('subcategorySelect').value;
         const detailCard = document.getElementById('deviceDetailCard');
 
-        if (!cat || !sub) {
+        if (!cat || !sub || !materialDetailsDatabase[cat]?.[sub]) {
             detailCard.style.display = 'none';
             return;
         }
@@ -894,7 +1123,7 @@
 
     // Initialize both sections
     populateSelector();
-    populateCategories();
+    initCategoryControls();
 </script>
 
 </body>
